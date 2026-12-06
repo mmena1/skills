@@ -37,6 +37,7 @@ Before analysis, confirm that the native agent for every selected lens and both 
 
 ## Orchestration
 
+- Apply the fresh role dispatch contract in `protocol.md` to every independent scout, static validator, writable probe, and follow-up validator invocation. It defines context selection, self-contained bounded handoffs, continuation limits, and incomplete-run handling when fresh contexts are unavailable.
 - Apply the scout capacity gate declared by the harness mechanism below, using the exact number of selected scouts. Strict preflight verifies capacity for the complete set before analysis; launch-time admission attempts the complete set concurrently and handles any refusal as specified by that mechanism.
 - Launch the native agent of every selected scout, and only those, in one concurrent wave, giving each the same pinned target, worktree, and context root plus its own lens slug and bounded manifest. Wait for the complete wave. Preserve completed scout evidence when one invocation fails and mark the run incomplete.
 - When hypotheses survive deduplication, queue canonical hypotheses in `H1`, `H2`, … order and launch one `deep-review-validator-static` invocation per hypothesis using the static validator capacity below. Refill a slot whenever an invocation finishes, including after failure or timeout, until every queued hypothesis has been attempted exactly once. Static failures mark the run incomplete but do not stop queue drainage.
