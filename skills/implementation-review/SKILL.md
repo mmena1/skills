@@ -90,6 +90,10 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 Apply the reviewer authorization preflight first, unless the invoking workflow already applied it for this review.
 
+Start each applicable reviewer in a fresh conversation context without inherited coordinator history. Inspect the active dispatch tool: when it exposes `fork_turns`, explicitly set `fork_turns: none`; otherwise use a documented non-fork worker mechanism. Record whether the capability is exposed by the tool, documented for this harness, or unknown. Do not copy parameter names to other harnesses or treat an instruction to ignore inherited history as isolation. If fresh contexts are unavailable or unknown, stop affected dispatch, preserve completed evidence, and mark the review incomplete under step 5; there is no coordinator-only review fallback. Context selection changes neither governing instructions nor permissions and does not isolate the filesystem.
+
+Give each reviewer a self-contained brief naming its axis, review objective and scope, read-only constraints, pinned review base and head, required contracts and evidence below, and expected report. Return the report as the reviewer's final assistant response to this coordinator. Supply any required instructions or accessible context pointers explicitly; the reviewer must not recover decisions or skill contracts from coordinator history. Pointers supplement, never replace, the evidence required to be pasted below.
+
 Both prompts carry these **anchor rules**, pasted in full:
 
 - A source anchor names a repository file, its side, and a real line or range: `` `<path>:<start>[-<end>]` (new) `` for the reviewed head, or `(old)` for the review base. Use `(old)` for removed lines and for a deleted or pre-rename path. Use `(new)` for added and current lines.
@@ -126,6 +130,8 @@ Verify every source anchor and commit attribution before aggregating, mechanical
 Check each claim that a commit added, removed, or tested something against that commit's own patch. Take the whole patch with rename detection, `git show --format= --find-renames <commit>`, then read only the file section whose old or new path is the claimed path; filtering the command by path instead can show a pure rename as a whole new or deleted file. A pure rename section has no added or removed lines, so it supports no claim. The commit must be in the captured commit list, and the quoted line must be an added (`+`) line for an added or tested claim, or a removed (`-`) line for a removed claim.
 
 Send each failed anchor or claim, with the reason it failed, back to the reviewer that made it and ask once for a correction with evidence; verify the correction the same way. Never present a failed anchor as verified evidence, drop its finding, or substitute an anchor of your own. When an anchor stays unverified, list it with its failure, mark that axis and the overall review **incomplete**, and keep the other axis's verified report. When a commit claim stays unsupported, keep the finding as part of the cumulative diff and mark it visibly as commit attribution undecided, without crediting another commit.
+
+That correction may continue the same reviewer's task with its own evidence and the failed-anchor or claim diagnostic only. Keep the other axis's report and unrelated coordinator history out of it. A new fixed-point review iteration starts fresh again with the complete current evidence bundle.
 
 Name the reviewed range as `<fixed-point>...HEAD` with the review base and reviewed head SHAs. Present the reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Light cleaning never changes a finding's anchor, commit attribution, or meaning. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_). When Spec was skipped, retain its heading and state why.
 
