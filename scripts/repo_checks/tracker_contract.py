@@ -180,6 +180,18 @@ def tracker_is_current(tracker: str) -> bool:
     )
 
 
+def direct_parent_reference(body: str) -> str | None:
+    """Model the reference line in a remote issue's Parent section."""
+    section = re.search(r"(?ms)^## Parent[ \t]*\r?$(.*?)(?=^#{1,2}[ \t]|\Z)", body)
+    if section is None:
+        return None
+    for raw_line in section.group(1).splitlines():
+        line = raw_line.strip()
+        if line and not line.startswith("Title:"):
+            return line
+    return None
+
+
 def resolve_issue_authority(*, tracker: str, parent: str | None, issue: dict, ready_for_agent: bool) -> str | None:
     """Model /implement authority; readiness alone never establishes authority.
 

@@ -16,9 +16,9 @@ from ..common import ROOT, CheckFailure, fail
 from ..implementation import implementation_start_gate
 from ..reconciliation import HELD_TRIAGE_STATES, standalone_frontier_numbers
 from ..tracker_contract import (
-    RETIRED_STANDALONE_RECORD, TRACKER_CAPABILITIES, canonical_tracker_capabilities, gated_tracker_capabilities,
-    missing_tracker_capabilities, resolve_issue_authority, tracker_defines_retired_record, tracker_is_current,
-    tracker_standalone_authority,
+    RETIRED_STANDALONE_RECORD, TRACKER_CAPABILITIES, canonical_tracker_capabilities, direct_parent_reference,
+    gated_tracker_capabilities, missing_tracker_capabilities, resolve_issue_authority, tracker_defines_retired_record,
+    tracker_is_current, tracker_standalone_authority,
 )
 
 
@@ -105,6 +105,10 @@ def validate_implementation_authority_contract() -> None:
     triage = read("skills/triage/SKILL.md")
     to_tickets = read("skills/to-tickets/SKILL.md")
     setup = read("skills/setup-skills/SKILL.md")
+    parent_lookup_contract = (
+        "resolve the canonical issue reference or spec path, including older reference-only sections",
+        "Ignore any separate `Title:` line, even if it contains another issue reference.",
+    )
 
     required_contract_text = (
         *((tracker, text) for text in AGENT_BRIEF_TRACKER_CONTRACT),
@@ -118,8 +122,6 @@ def validate_implementation_authority_contract() -> None:
         (implement, "re-run `/setup-skills`"),
         (implement, "Compose the `implementation-review` skill natively"),
         (implement, "read `implementation-review/SKILL.md` from the active skill root"),
-        (implement, "resolve the canonical issue reference or spec path, including older reference-only sections"),
-        (implement, "Ignore any separate `Title:` line, even if it contains another issue reference."),
         (reconcile, "same Agent Brief resolver as `/implement`"),
         (reconcile, "never creates or edits Agent Brief authority"),
         (reconcile, "every issue in the repository with no direct or native parent"),
@@ -127,8 +129,8 @@ def validate_implementation_authority_contract() -> None:
         (reconcile, RETIRED_STANDALONE_RECORD),
         (reconcile, "re-run `/setup-skills`"),
         (reconcile, "never promotes a held issue to ready and never changes its triage label"),
-        (reconcile, "resolve the canonical issue reference or spec path, including older reference-only sections"),
-        (reconcile, "Ignore any separate `Title:` line, even if it contains another issue reference."),
+        (reconcile, "Apply the same lookup when enumerating implementation children by their direct parent references."),
+        *((reader, rule) for reader in (implement, reconcile) for rule in parent_lookup_contract),
         (triage, "does not establish standalone implementation authority"),
         (triage, "`/implement` will reject"),
         (triage, "readiness without a complete trusted Agent Brief does not create authority"),
@@ -193,6 +195,19 @@ def validate_implementation_authority_contract() -> None:
             "skills/to-tickets/SKILL.md: the Source section must preserve its informational "
             "reference and show the title separately"
         )
+    # Both reader skills use this direct parent lookup contract.
+    parent_lookup_cases = (
+        ("title mentions another issue", f"## Parent\n\n{rendered_parent}", "#17"),
+        ("older reference-only issue", "## Parent\n\n#18", "#18"),
+        ("direct local spec path", "## Parent\n\n.scratch/feature/spec.md", ".scratch/feature/spec.md"),
+        ("title without a canonical reference", "## Parent\n\nTitle: Compare with #42", None),
+        ("informational source alone", f"## Source\n\n{rendered_source}", None),
+    )
+    for label, fields, expected in parent_lookup_cases:
+        body = f"## Context\n\nSee #12 for context.\n\n{fields}\n\n## Blocked by\n\n#23\n"
+        actual = direct_parent_reference(body)
+        if actual != expected:
+            fail(f"/implement and /reconcile parent lookup ({label}): expected {expected!r}, found {actual!r}")
     parentless_template = re.search(r"<parentless-issue-template>(.*?)</parentless-issue-template>", to_tickets, re.S)
     if parentless_template is None or not is_complete_agent_brief(parentless_template.group(1)) or "## Blocked by" not in parentless_template.group(1):
         fail("skills/to-tickets/SKILL.md: the parentless template must be a complete Agent Brief plus a Blocked by section")
