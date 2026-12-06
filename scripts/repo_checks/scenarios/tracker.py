@@ -129,8 +129,6 @@ def validate_implementation_authority_contract() -> None:
         (reconcile, RETIRED_STANDALONE_RECORD),
         (reconcile, "re-run `/setup-skills`"),
         (reconcile, "never promotes a held issue to ready and never changes its triage label"),
-        (reconcile, "Apply the same lookup when enumerating implementation children by their direct parent references."),
-        *((reader, rule) for reader in (implement, reconcile) for rule in parent_lookup_contract),
         (triage, "does not establish standalone implementation authority"),
         (triage, "`/implement` will reject"),
         (triage, "readiness without a complete trusted Agent Brief does not create authority"),
@@ -145,6 +143,12 @@ def validate_implementation_authority_contract() -> None:
     for document, required in required_contract_text:
         if required not in document:
             fail(f"implementation authority contract is missing {required!r}")
+    for relative, reader in (("skills/implement/SKILL.md", implement), ("skills/reconcile/SKILL.md", reconcile)):
+        for rule in parent_lookup_contract:
+            if rule not in reader:
+                fail(f"{relative}: parent lookup contract is missing {rule!r}")
+    if "Apply the same lookup when enumerating implementation children by their direct parent references." not in reconcile:
+        fail("skills/reconcile/SKILL.md: direct parent lookup must also apply when enumerating implementation children")
     for relative, document in (
         ("docs/agents/issue-tracker.md", tracker),
         ("skills/setup-skills/issue-tracker-github.md", tracker_seed),
@@ -207,7 +211,10 @@ def validate_implementation_authority_contract() -> None:
         body = f"## Context\n\nSee #12 for context.\n\n{fields}\n\n## Blocked by\n\n#23\n"
         actual = direct_parent_reference(body)
         if actual != expected:
-            fail(f"/implement and /reconcile parent lookup ({label}): expected {expected!r}, found {actual!r}")
+            fail(
+                f"scripts/repo_checks/tracker_contract.py: parent lookup ({label}): "
+                f"expected {expected!r}, found {actual!r}"
+            )
     parentless_template = re.search(r"<parentless-issue-template>(.*?)</parentless-issue-template>", to_tickets, re.S)
     if parentless_template is None or not is_complete_agent_brief(parentless_template.group(1)) or "## Blocked by" not in parentless_template.group(1):
         fail("skills/to-tickets/SKILL.md: the parentless template must be a complete Agent Brief plus a Blocked by section")
