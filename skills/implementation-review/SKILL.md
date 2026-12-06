@@ -14,11 +14,21 @@ Run this workflow for explicit implementation-conformance review or when an alre
 
 The issue tracker should have been provided to you. If `docs/agents/issue-tracker.md` is missing, tell the user to run `/setup-skills`.
 
-## Reviewer authorization preflight
-
-Before any reviewer is dispatched, assess whether the active harness will authorize the reviewer roles this review needs, so a blocked role surfaces before work is stranded in review. The preflight never launches a reviewer: no dummy, probe, or fabricated reviewer tests a permission.
+## Reviewer preflight
 
 **Required roles.** Standards is always required. Spec is required whenever an originating source is available. A standalone run applies the preflight after step 2 has resolved whether a source exists and before step 4, and may skip Spec as "no spec available". When `/implement` composes this skill it applies the preflight in its start gates with both Standards and Spec required, because it always supplies a source bundle.
+
+The preflight never launches a reviewer: no dummy, probe, or fabricated reviewer tests a permission or context capability.
+
+### Fresh-context support
+
+For every required role, inspect the active harness for a way to start without inherited coordinator history. When the dispatch tool exposes `fork_turns` with `none` available, select `fork_turns: none` at launch. Otherwise require a documented non-fork worker mechanism for that role. Record whether the mechanism is tool-exposed, documented for this harness, unsupported, or unknown. Parameter names are harness-specific. An instruction to ignore inherited history does not provide isolation. Fresh conversation context retains governing instructions and permissions and does not isolate the filesystem.
+
+If support for any required role is unsupported or unknown, stop before requesting reviewer authorization. In `/implement`, this stops the run before branch creation, claim, edits, or commits. For an active review, preserve any completed evidence and report the review as incomplete under step 5. Name the affected roles and why their context capability could not be established.
+
+### Reviewer authorization preflight
+
+Once fresh-context support is established, assess whether the active harness will authorize the required reviewer roles, so a blocked role surfaces before work is stranded in review.
 
 **Assessment.** Classify each required role, using only capability or approval information the active harness reliably exposes without side effects. Never infer one role's authorization from another's, or from user intent or these instructions.
 
@@ -88,9 +98,9 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Spawn both sub-agents in parallel
 
-Apply the reviewer authorization preflight first, unless the invoking workflow already applied it for this review.
+Apply the reviewer preflight first, unless the invoking workflow already applied it for this review.
 
-Start each applicable reviewer in a fresh conversation context without inherited coordinator history. Inspect the active dispatch tool: when it exposes `fork_turns`, explicitly set `fork_turns: none`; otherwise use a documented non-fork worker mechanism. Record whether the capability is exposed by the tool, documented for this harness, or unknown. Do not copy parameter names to other harnesses or treat an instruction to ignore inherited history as isolation. If fresh contexts are unavailable or unknown, stop affected dispatch, preserve completed evidence, and mark the review incomplete under step 5; there is no coordinator-only review fallback. Context selection changes neither governing instructions nor permissions and does not isolate the filesystem.
+Recheck fresh-context support before each dispatch, including in later review iterations, and start each applicable reviewer with the established no-history mechanism. If fresh contexts are unavailable or unknown, stop affected dispatch, preserve completed evidence, and mark the review incomplete under step 5. There is no coordinator-only review fallback.
 
 Give each reviewer a self-contained brief naming its axis, review objective and scope, read-only constraints, pinned review base and head, required contracts and evidence below, and expected report. Return the report as the reviewer's final assistant response to this coordinator. Supply any required instructions or accessible context pointers explicitly; the reviewer must not recover decisions or skill contracts from coordinator history. Pointers supplement, never replace, the evidence required to be pasted below.
 

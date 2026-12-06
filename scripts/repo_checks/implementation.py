@@ -132,13 +132,16 @@ def implementation_branch_gate(*, current: str, detached: bool, default: str, cr
 
 
 def reviewer_preflight(
-    *, context: str, source_available: bool, states: dict[str, str], grant: frozenset[str] | None = None,
+    *, context: str, source_available: bool, fresh_context: str, states: dict[str, str],
+    grant: frozenset[str] | None = None,
 ) -> dict:
-    """Model implementation-review's reviewer authorization preflight over a simulated harness.
+    """Model implementation-review's reviewer preflight over a simulated harness.
 
     `context` is "implement" (both roles required, a source bundle is always supplied) or
     "standalone" (Spec required only when a source is available, else skipped as "no spec
-    available"). `states` maps a role to "established", "blocked", or "indeterminate"; a role
+    available"). `fresh_context` describes support across all required roles: "supported",
+    "unsupported", or "unknown". Only "supported" advances to authorization. `states` maps
+    a role to "established", "blocked", or "indeterminate"; a role
     the harness reports nothing about is indeterminate. `grant` is the set of roles the answer
     to the single narrow request covers, or None when no request is made; a grant never
     authorizes a role it does not cover. Returns the required roles, the outcome ("proceed"
@@ -152,16 +155,17 @@ def reviewer_preflight(
         required.append("Spec")
     else:
         skipped.append("Spec")
-    assessed = {role: states.get(role, "indeterminate") for role in required}
+    assessed = {role: states.get(role, "indeterminate") for role in required} if fresh_context == "supported" else {}
     blocked = [role for role, state in assessed.items() if state == "blocked"]
     requests = 1 if blocked else 0
     covered = set(grant or ()) & set(required) if blocked else set()
-    authorized = [role for role in required if assessed[role] == "established" or role in covered]
+    authorized = [role for role, state in assessed.items() if state == "established" or role in covered]
     remaining = [role for role in blocked if role not in covered]
-    indeterminate = [role for role in required if assessed[role] == "indeterminate" and role not in covered]
-    stop = bool(remaining)
+    indeterminate = [role for role, state in assessed.items() if state == "indeterminate" and role not in covered]
+    stop = fresh_context != "supported" or bool(remaining)
     return {
-        "required": required, "skipped": skipped, "requests": requests, "request_scope": required if blocked else [],
+        "required": required, "skipped": skipped, "fresh_context": fresh_context,
+        "requests": requests, "request_scope": required if blocked else [],
         "outcome": "stop" if stop else "proceed", "affected": remaining,
         "disclosed": [] if stop else indeterminate, "authorized": [] if stop else authorized,
         "writes_allowed": not stop,

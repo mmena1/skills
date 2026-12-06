@@ -86,15 +86,28 @@ def validate_implementation_review_routing_contract() -> None:
 
 
 def validate_reviewer_authorization_preflight() -> None:
-    """Pin the reviewer authorization preflight wording and run its simulated instruction scenarios.
+    """Pin the reviewer preflight wording and run its simulated instruction scenarios.
 
     The scenarios model what the instructions require. They are not observations of native
-    harness authorization behavior, and nothing here reports one as observed.
+    harness behavior, and nothing here reports one as observed.
     """
     review = (ROOT / "skills/implementation-review/SKILL.md").read_text(encoding="utf-8")
     implement = (ROOT / "skills/implement/SKILL.md").read_text(encoding="utf-8")
+    capability = review.partition("### Fresh-context support")[2].partition("### Reviewer authorization preflight")[0]
     for required in (
-        "## Reviewer authorization preflight",
+        "`fork_turns: none`",
+        "documented non-fork worker mechanism",
+        "unsupported or unknown",
+        "before requesting reviewer authorization",
+    ):
+        if required not in capability:
+            fail(f"implementation-review preflight is missing fresh-context support rule {required!r}")
+    dispatch = review.partition("### 4. Spawn both sub-agents in parallel")[2].partition("### 5. Aggregate")[0]
+    if "Recheck fresh-context support before each dispatch" not in dispatch or "preserve completed evidence" not in dispatch:
+        fail("implementation-review must recheck fresh-context support at dispatch and preserve completed evidence")
+
+    for required in (
+        "### Reviewer authorization preflight",
         "The preflight never launches a reviewer",
         "no dummy, probe, or fabricated reviewer tests a permission",
         "Standards is always required. Spec is required whenever an originating source is available.",
@@ -125,16 +138,17 @@ def validate_reviewer_authorization_preflight() -> None:
             fail(f"implementation-review harness mechanisms table has no {harness} row")
 
     gates = implement.partition("## 2. Pass the start gates")[2].partition("## 3.")[0]
-    preflight = gates.find("reviewer authorization preflight")
+    preflight = gates.find("reviewer preflight")
     if not 0 <= gates.find("Verify either that the governing parent/spec") < gates.find("verify it is open") < preflight:
-        fail("/implement must apply the reviewer authorization preflight after the authority and ticket-state gates")
+        fail("/implement must apply the reviewer preflight after the authority and ticket-state gates")
     if not 0 <= preflight < gates.find("If HEAD is detached") < gates.find("Claim the ticket"):
-        fail("/implement must apply the reviewer authorization preflight before branch creation and the claim")
+        fail("/implement must apply the reviewer preflight before branch creation and the claim")
     for required in (
-        "`implementation-review` skill's reviewer authorization preflight by name",
+        "`implementation-review` skill's reviewer preflight by name",
+        "fresh-context support and reviewer authorization",
         "with both Standards and Spec required.",
         "stop with no tracker or working-copy write",
-        "reviewer authorization preflight outcome",
+        "reviewer preflight outcomes",
     ):
         if required not in implement:
             fail(f"/implement reviewer authorization preflight is missing {required!r}")
@@ -159,9 +173,19 @@ def validate_reviewer_authorization_preflight() -> None:
                  states={"Standards": "blocked", "Spec": "blocked"}),
             dict(requests=1, outcome="proceed", writes_allowed=True, authorized=["Standards", "Spec"]),
         ),
-        "simulated: missing preflight support is indeterminate and discloses": (
-            dict(context="implement", source_available=True, states={}),
+        "simulated: fresh contexts supported and unknown authorization can proceed": (
+            dict(context="implement", source_available=True, states={}, fresh_context="supported"),
             dict(requests=0, outcome="proceed", writes_allowed=True, disclosed=["Standards", "Spec"], authorized=[]),
+        ),
+        "simulated: both reviewers authorized but unknown fresh-context support stops /implement before writes": (
+            dict(context="implement", source_available=True, states=both_established, fresh_context="unknown"),
+            dict(required=["Standards", "Spec"], requests=0, outcome="stop", writes_allowed=False,
+                 fresh_context="unknown"),
+        ),
+        "simulated: unsupported fresh contexts stop /implement before a permission request or write": (
+            dict(context="implement", source_available=True, states={"Standards": "blocked", "Spec": "established"},
+                 fresh_context="unsupported"),
+            dict(requests=0, outcome="stop", writes_allowed=False, fresh_context="unsupported"),
         ),
         "simulated: a grant for one role leaves an indeterminate role unauthorized and disclosed": (
             dict(context="implement", source_available=True, grant=frozenset({"Standards"}),
@@ -192,17 +216,18 @@ def validate_reviewer_authorization_preflight() -> None:
         ),
     }
     for label, (arguments, expected) in scenarios.items():
-        result = reviewer_preflight(**arguments)
+        result = reviewer_preflight(**({"fresh_context": "supported"} | arguments))
         for key, value in expected.items():
             if result[key] != value:
                 fail(f"reviewer authorization preflight: {label} gave {key}={result[key]!r} (expected {value!r})")
 
     granted = reviewer_preflight(
-        context="implement", source_available=True, grant=frozenset({"Standards"}),
+        context="implement", source_available=True, fresh_context="supported", grant=frozenset({"Standards"}),
         states={"Standards": "blocked", "Spec": "established"},
     )
     mixed = reviewer_preflight(
-        context="implement", source_available=True, states={"Standards": "established", "Spec": "indeterminate"},
+        context="implement", source_available=True, fresh_context="supported",
+        states={"Standards": "established", "Spec": "indeterminate"},
     )
     cycle_scenarios = {
         "simulated: repeated cycles add no skill request after a grant": (
@@ -214,8 +239,8 @@ def validate_reviewer_authorization_preflight() -> None:
             dict(skill_requests=0, harness_prompts=0, advance_coverage_claimed=False),
         ),
         "simulated: repeated cycles under per-invocation prompts claim no advance coverage": (
-            dict(preflight=reviewer_preflight(context="implement", source_available=True, states={}), cycles=3,
-                 per_invocation=True),
+            dict(preflight=reviewer_preflight(context="implement", source_available=True, fresh_context="supported",
+                                            states={}), cycles=3, per_invocation=True),
             dict(skill_requests=0, harness_prompts=6, advance_coverage_claimed=False),
         ),
     }
