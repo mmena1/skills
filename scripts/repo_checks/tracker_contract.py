@@ -8,6 +8,7 @@ downstream skills gate on those capabilities, and how `/implement` resolves auth
 from __future__ import annotations
 
 import re
+from enum import Enum
 
 from .agent_brief import AGENT_BRIEF_TRACKER_CONTRACT, resolve_agent_brief
 from .common import fail
@@ -180,8 +181,12 @@ def tracker_is_current(tracker: str) -> bool:
     )
 
 
-def direct_parent_reference(body: str) -> str | None:
-    """Model the reference line in a remote issue's Parent section."""
+class ParentReferenceStatus(Enum):
+    UNRESOLVABLE = "unresolvable"
+
+
+def direct_parent_reference(body: str) -> str | ParentReferenceStatus | None:
+    """Model a direct parent reference. None means the Parent section is absent."""
     section = re.search(r"(?ms)^## Parent[ \t]*\r?$(.*?)(?=^#{1,2}[ \t]|\Z)", body)
     if section is None:
         return None
@@ -189,10 +194,12 @@ def direct_parent_reference(body: str) -> str | None:
         line = raw_line.strip()
         if line and not line.startswith("Title:"):
             return line
-    return None
+    return ParentReferenceStatus.UNRESOLVABLE
 
 
-def resolve_issue_authority(*, tracker: str, parent: str | None, issue: dict, ready_for_agent: bool) -> str | None:
+def resolve_issue_authority(
+    *, tracker: str, parent: str | ParentReferenceStatus | None, issue: dict, ready_for_agent: bool,
+) -> str | None:
     """Model /implement authority; readiness alone never establishes authority.
 
     Returns "parent" or "standalone" when authority is established, "requires-parent"
