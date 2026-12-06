@@ -118,6 +118,8 @@ def validate_implementation_authority_contract() -> None:
         (implement, "re-run `/setup-skills`"),
         (implement, "Compose the `implementation-review` skill natively"),
         (implement, "read `implementation-review/SKILL.md` from the active skill root"),
+        (implement, "resolve the canonical issue reference or spec path, including older reference-only sections"),
+        (implement, "Ignore any separate `Title:` line, even if it contains another issue reference."),
         (reconcile, "same Agent Brief resolver as `/implement`"),
         (reconcile, "never creates or edits Agent Brief authority"),
         (reconcile, "every issue in the repository with no direct or native parent"),
@@ -125,6 +127,8 @@ def validate_implementation_authority_contract() -> None:
         (reconcile, RETIRED_STANDALONE_RECORD),
         (reconcile, "re-run `/setup-skills`"),
         (reconcile, "never promotes a held issue to ready and never changes its triage label"),
+        (reconcile, "resolve the canonical issue reference or spec path, including older reference-only sections"),
+        (reconcile, "Ignore any separate `Title:` line, even if it contains another issue reference."),
         (triage, "does not establish standalone implementation authority"),
         (triage, "`/implement` will reject"),
         (triage, "readiness without a complete trusted Agent Brief does not create authority"),
@@ -157,6 +161,38 @@ def validate_implementation_authority_contract() -> None:
         fail("skills/triage/AGENT-BRIEF.md: the template or a good example is not a complete Agent Brief")
     if any(is_complete_agent_brief(block) for block in bad_examples):
         fail("skills/triage/AGENT-BRIEF.md: the bad example passes as a complete Agent Brief")
+    parent_section = re.search(r"<issue-template>\s*## Parent\s+(.*?)\n\n## ", to_tickets, re.S)
+    if parent_section is None:
+        fail("skills/to-tickets/SKILL.md: the parent-backed template must start with a Parent section")
+    rendered_parent = (
+        parent_section.group(1)
+        .replace("<parent reference>", "#17")
+        .replace("<verified issue title>", "Compare with #42")
+    )
+    if rendered_parent != "#17\n\nTitle: Compare with #42":
+        fail(
+            "skills/to-tickets/SKILL.md: a parent title containing an issue reference "
+            "must follow the canonical reference on its own line"
+        )
+    if "Omit the title line for a direct spec path or when the issue title could not be verified." not in to_tickets:
+        fail("skills/to-tickets/SKILL.md: direct spec paths and unavailable issue titles must use a reference-only Parent section")
+    source_section = re.search(r"```markdown\n## Source\n\n(.*?)\n```", to_tickets, re.S)
+    if source_section is None:
+        fail("skills/to-tickets/SKILL.md: expected an informational Source section")
+    rendered_source = (
+        source_section.group(1)
+        .replace("<issue reference>", "#17")
+        .replace("<verified issue title>", "Compare with #42")
+    )
+    expected_source = (
+        "Informational source: #17. This reference grants no governing parent authority.\n\n"
+        "Title: Compare with #42"
+    )
+    if rendered_source != expected_source:
+        fail(
+            "skills/to-tickets/SKILL.md: the Source section must preserve its informational "
+            "reference and show the title separately"
+        )
     parentless_template = re.search(r"<parentless-issue-template>(.*?)</parentless-issue-template>", to_tickets, re.S)
     if parentless_template is None or not is_complete_agent_brief(parentless_template.group(1)) or "## Blocked by" not in parentless_template.group(1):
         fail("skills/to-tickets/SKILL.md: the parentless template must be a complete Agent Brief plus a Blocked by section")
@@ -356,8 +392,13 @@ def validate_standalone_authority_modes() -> None:
     # The local seed is parent-only: it must never grow an Agent Brief rule, and its
     # ticket template always carries a Parent line and never an Agent Brief.
     local_template = re.search(r"<local-ticket-template>(.*?)</local-ticket-template>", to_tickets, re.S)
-    if local_template is None or "**Parent:**" not in local_template.group(1) or AGENT_BRIEF_HEADING in local_template.group(1):
-        fail("skills/to-tickets/SKILL.md: the local ticket template must carry a Parent line and no Agent Brief")
+    if (
+        local_template is None
+        or "\n**Parent:** ../spec.md\n" not in local_template.group(1)
+        or "Title: <verified issue title>" in local_template.group(1)
+        or AGENT_BRIEF_HEADING in local_template.group(1)
+    ):
+        fail("skills/to-tickets/SKILL.md: the local ticket template must carry its direct spec path and no Agent Brief")
     if AGENT_BRIEF_COMPLETENESS_RULE in local_seed:
         fail("skills/setup-skills/issue-tracker-local.md: a parent-only tracker must not define the Agent Brief rule")
 

@@ -97,13 +97,15 @@ Do not close or edit the governing parent's body or approval record. Creating th
 
 </local-ticket-template>
 
-Use this issue template for a ticket with a parent/spec:
+Use this issue template for a ticket with a parent/spec. Put the canonical issue reference or direct spec path for the verified, approved governing parent/spec on the first line under `## Parent`. For an issue, use the verified title from the tracker as single-line display text and escape Markdown formatting as needed. Omit the title line for a direct spec path or when the issue title could not be verified.
 
 <issue-template>
 
 ## Parent
 
-A reference to the verified, approved governing parent/spec. An existing source issue belongs here only when that authority was established.
+<parent reference>
+
+Title: <verified issue title>
 
 ## What to build
 
@@ -151,12 +153,14 @@ What should happen once the ticket is done, from the user's perspective, includi
 
 </parentless-issue-template>
 
-When a standalone follow-up has an informational source, append this section outside its Agent Brief. Omit it when there is no source reference:
+When a standalone follow-up has an informational source, append this section outside its Agent Brief. Apply the same title rule as for `## Parent`. Omit the section when there is no source reference:
 
 ```markdown
 ## Source
 
 Informational source: <issue reference>. This reference grants no governing parent authority.
+
+Title: <verified issue title>
 ```
 
 In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
