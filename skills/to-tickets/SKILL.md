@@ -97,7 +97,7 @@ Do not close or edit the governing parent's body or approval record. Creating th
 
 </local-ticket-template>
 
-Use this issue template for a ticket with a parent/spec. Put the canonical issue reference or direct spec path for the verified, approved governing parent/spec on the first line under `## Parent`. For an issue, use the verified title from the tracker as single-line display text and escape Markdown formatting as needed. Omit the title line for a direct spec path or when the issue title could not be verified.
+Use this issue template for a ticket with a parent/spec. Put the canonical issue reference or direct spec path for the verified, approved governing parent/spec on the first line under `## Parent`. Use the referenced issue's verified tracker title as single-line display text and escape Markdown formatting as needed. Omit the title line for a direct spec path or when the issue title could not be verified.
 
 <issue-template>
 
@@ -153,7 +153,7 @@ What should happen once the ticket is done, from the user's perspective, includi
 
 </parentless-issue-template>
 
-When a standalone follow-up has an informational source, append this section outside its Agent Brief. Apply the same title rule as for `## Parent`. Omit the section when there is no source reference:
+When a standalone follow-up has an informational source, append this section outside its Agent Brief. Use the source issue's canonical tracker reference when the issue can be resolved. Apply the same title rule as for `## Parent`. Omit the section when there is no source reference:
 
 ```markdown
 ## Source

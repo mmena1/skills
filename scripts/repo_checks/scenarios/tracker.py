@@ -185,13 +185,15 @@ def validate_implementation_authority_contract() -> None:
     source_section = re.search(r"```markdown\n## Source\n\n(.*?)\n```", to_tickets, re.S)
     if source_section is None:
         fail("skills/to-tickets/SKILL.md: expected an informational Source section")
+    if "Use the source issue's canonical tracker reference when the issue can be resolved." not in to_tickets:
+        fail("skills/to-tickets/SKILL.md: the Source section must use the canonical reference for a resolved issue")
     rendered_source = (
         source_section.group(1)
-        .replace("<issue reference>", "#17")
+        .replace("<issue reference>", "owner/project#17")
         .replace("<verified issue title>", "Compare with #42")
     )
     expected_source = (
-        "Informational source: #17. This reference grants no governing parent authority.\n\n"
+        "Informational source: owner/project#17. This reference grants no governing parent authority.\n\n"
         "Title: Compare with #42"
     )
     if rendered_source != expected_source:
