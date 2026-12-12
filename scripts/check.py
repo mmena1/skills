@@ -27,8 +27,8 @@ from repo_checks.scenarios.record_discovery import validate_record_discovery
 from repo_checks.scenarios.review_citations import validate_review_citations
 from repo_checks.scenarios.spec_naming import validate_spec_naming_contract
 from repo_checks.scenarios.tracker import (
-    validate_implementation_authority_contract, validate_standalone_authority_modes,
-    validate_tracker_capability_contract,
+    validate_github_publication_contract, validate_github_tracker_setup, validate_implementation_authority_contract,
+    validate_standalone_authority_modes, validate_tracker_capability_contract,
 )
 from repo_checks.scenarios.wizard import validate_wizard
 
@@ -46,6 +46,8 @@ def main() -> int:
         validate_implementation_working_copy_contract()
         validate_standalone_authority_modes()
         validate_tracker_capability_contract()
+        validate_github_tracker_setup()
+        validate_github_publication_contract()
         validate_reconciliation()
         validate_reconciliation_contract()
         validate_pr_ticket_plan()

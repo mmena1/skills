@@ -17,14 +17,14 @@ Imports point one way: `scenarios/` modules and `check.py` import models, and mo
 | `layout` | The flat skill layout, frontmatter parsing, and the reviewed invocation roster with its Claude, Devin, and Codex controls. |
 | `references` | Retired files, stale names (including retired skills and the legacy spec terms, with a line-scoped migration exception), the em-dash rule, relative links, and README skill links. |
 | `agent_brief` | Agent Brief completeness, trusted authorship, and comment precedence. |
-| `tracker_contract` | Tracker capabilities, downstream gates, standalone authority modes, the branch-satisfied operation, and authority resolution. |
+| `tracker_contract` | Tracker capabilities, downstream gates, GitHub destination preflight, standalone authority modes, the branch-satisfied operation, and authority resolution. |
 | `reconciliation` | The `/reconcile` readiness classification and reconciliation plan model. |
 | `implementation` | The `/implement` start gate, branch gate, branch-satisfied blocker, and reviewer authorization preflight models. |
 | `pr_handoff` | The `/write-pr` ticket plan model and the pinned PR/merge handoff sentences. |
 | `review_citations` | The implementation-review source anchor, commit attribution, and aggregation model, with its pinned Git commands. |
 | `native_agents` | In-memory rendering of every role manifest and generated-file ownership in Git. |
 | `deep_review` | Deep-review pinned roles, the lens catalog, and each document rule catalog with its `*_problems` checker. |
-| `scenarios/tracker` | Tracker capability, implementation authority, and standalone authority mode groups. |
+| `scenarios/tracker` | Tracker capability, implementation authority, standalone authority mode, and GitHub destination preflight groups. |
 | `scenarios/implementation` | Review routing, reviewer authorization preflight, working copy, and branch-satisfied blocker groups. The preflight scenarios are simulated instruction scenarios, never observed harness behavior. |
 | `scenarios/reconciliation` | Reconciliation plan scenarios and the reconciliation migration contract. |
 | `scenarios/pr_handoff` | Ticket plan scenarios and the multi-ticket handoff wording. |

@@ -18,6 +18,8 @@ Scaffold the per-repository configuration that the engineering skills assume:
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
+When a publication skill applies `setup-skills` for its GitHub destination preflight only, apply the [shared preflight](./issue-tracker-github.md#github-destination-preflight) with the target project's tracker settings. Return the verified destination or the reason publication must pause. Tracker configuration stays in the setup workflow below.
+
 ## Required implementation-workflow capabilities
 
 This is the one canonical list of capabilities a complete `docs/agents/issue-tracker.md` defines. It is the union of what `/to-tickets`, `/implement`, and `/reconcile` require from the tracker. The exploration check and the post-write validation both use this list, so check every entry each time; never stop at the first gap.
@@ -41,7 +43,7 @@ This is the one canonical list of capabilities a complete `docs/agents/issue-tra
 
 Look at the current repo to understand its starting state. Read whatever exists; don't assume:
 
-- `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
+- `git remote -v`: which repositories do the fetch and push remotes name? Use Git's output in ordinary checkouts and linked worktrees.
 - Supported instruction files at the repository root, especially `AGENTS.md` and `CLAUDE.md`: which already exist, and does one already contain an `## Agent skills` section?
 - `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` and `CONTEXT-MAP.md` they replace (including per-context legacy files that a map points to)
 - `docs/adr/` and any `src/*/docs/adr/` directories
@@ -83,6 +85,8 @@ Record the choice in `docs/agents/issue-tracker.md`. The GitHub template carries
 
 If an existing tracker file already makes the choice clear, treat this as a migration instead of configuration. Preserve the tracker choice and every customization, show additions for every missing capability, any standalone authority replacement, and any legacy spec terminology rewrite, and do not ask the user to choose the tracker again.
 
+For the GitHub choice, apply [GitHub destination preflight](./issue-tracker-github.md#github-destination-preflight) now, including when the existing GitHub guide otherwise appears current. Verify the intended repository before proposing changes or validating existing setup. An explicit destination works without a GitHub remote. When the target is missing or ambiguous, ask which repository the user intends to track issues in. When the lookup fails or returns a different identity, report the reason and pause setup. Local Markdown and other trackers skip the GitHub preflight.
+
 **Section B: Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
 
 If it is installed, ask exactly one question:
@@ -112,7 +116,9 @@ Show the user a draft of:
 
 Let them edit before writing.
 
-For a migration, show only the proposed changes to `docs/agents/issue-tracker.md` as a diff before any edit. One diff adds every missing capability from the exploration check. When the file defines the retired standalone record contract, the diff replaces only its standalone authority wording (the authority rule, the record and its verification text) and its `/reconcile` contract and standalone reconciliation wording with the Agent Brief equivalents from the matching seed template, adapted to the file's vocabulary. When its standalone authority is incomplete, the diff adds the missing Agent Brief wording from the matching seed template. When it is undeclared, the diff adds the matching seed template's standalone authority statement; for an Other tracker, ask the user whether parentless implementation tickets are supported first. When it is ambiguous, ask the user which mode applies, and the diff removes the other mode's wording. Do not re-propose configuration that already exists. When the file contains legacy spec terminology, the same diff proposes rewriting it to the spec naming convention for the file's tracker, adapted to its vocabulary. The rewrite changes only the legacy terms and the wording that names or locates the spec, so every other customization stays untouched. It renames nothing in the target repository: existing spec files and issues keep their names, and explicit `Parent:` paths and references keep them resolvable. Do not rewrite legacy terms that the file uses to document an existing spec's name on purpose; ask the user when a mention is ambiguous. When nothing is missing, the file contains no legacy spec terminology, and it already states a current standalone authority mode, parent-only or standalone-capable, report that it is already up to date and make no edits.
+For GitHub, include the verified GitHub destination in the draft. A missing or nonmatching destination line and absent or incomplete publication safeguards are migration gaps. Include the fixes in the migration diff, using the GitHub seed and preserving custom instructions. If the user changes the proposed destination, verify the replacement before writing and show the updated draft.
+
+For a migration, show only the proposed changes to `docs/agents/issue-tracker.md` as a diff before any edit. One diff adds every missing capability from the exploration check. When the file defines the retired standalone record contract, the diff replaces only its standalone authority wording (the authority rule, the record and its verification text) and its `/reconcile` contract and standalone reconciliation wording with the Agent Brief equivalents from the matching seed template, adapted to the file's vocabulary. When its standalone authority is incomplete, the diff adds the missing Agent Brief wording from the matching seed template. When it is undeclared, the diff adds the matching seed template's standalone authority statement; for an Other tracker, ask the user whether parentless implementation tickets are supported first. When it is ambiguous, ask the user which mode applies, and the diff removes the other mode's wording. Do not re-propose configuration that already exists. When the file contains legacy spec terminology, the same diff proposes rewriting it to the spec naming convention for the file's tracker, adapted to its vocabulary. The rewrite changes only the legacy terms and the wording that names or locates the spec, so every other customization stays untouched. It renames nothing in the target repository: existing spec files and issues keep their names, and explicit `Parent:` paths and references keep them resolvable. Do not rewrite legacy terms that the file uses to document an existing spec's name on purpose; ask the user when a mention is ambiguous. When no gaps remain, including the GitHub destination and publication safeguards when applicable, the file contains no legacy spec terminology, and it already states a current standalone authority mode, parent-only or standalone-capable, report that it is already up to date and make no edits.
 
 ### 4. Write
 
@@ -125,7 +131,7 @@ For a migration, show only the proposed changes to `docs/agents/issue-tracker.md
 
 Do not create or prefer `CLAUDE.md` merely because of historical harness behavior. Do not replace an existing supported instruction file with a new one.
 
-In tracker migration mode, edit only `docs/agents/issue-tracker.md`, and only the missing implementation-workflow capabilities, any legacy spec terminology rewrite, plus any stale standalone authority wording: the retired standalone record's authority and `/reconcile` wording, an incomplete Agent Brief rule, an undeclared mode, or the losing side of an ambiguous one. Leave the instruction file, domain configuration, triage labels, and every existing tracker customization unchanged unless the user separately asks to reconfigure them. A confirmed glossary migration (Section C) is such a request, limited to the renames and name updates it lists.
+In tracker migration mode, edit only `docs/agents/issue-tracker.md`. Limit the confirmed diff to GitHub destination and publication safeguards when applicable, missing implementation-workflow capabilities, legacy spec terminology, and stale standalone authority wording. The stale authority changes cover the retired standalone record's authority and `/reconcile` wording, an incomplete Agent Brief rule, an undeclared mode, or the losing side of an ambiguous one. Preserve every existing tracker customization and unrelated line. Leave the instruction file, domain configuration, and triage labels unchanged unless the user separately asks to reconfigure them. A confirmed glossary migration (Section C) is such a request, limited to the renames and name updates it lists.
 
 If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
 
@@ -159,7 +165,9 @@ Then write the docs files using the seed templates in this skill folder as a sta
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 Define every entry in the required implementation-workflow capabilities above. Also state its standalone authority mode: parent-only, or standalone-capable with the complete Agent Brief rule from the GitHub seed adapted to that tracker. Tracker-specific commands and state names belong in that file so `/implement` and `/reconcile` do not need tracker-specific branches.
 
-For a migration, edit the existing tracker file in place. Add only missing implementation-workflow capabilities, replace or add only stale standalone authority wording, and rewrite only legacy spec terminology to the spec naming convention, adapting each to its existing tracker choice and vocabulary. Preserve every existing customization and unrelated line; never replace the file with a seed template.
+For GitHub setup, record the canonical destination returned by the preflight.
+
+For a migration, apply the confirmed tracker diff in place within the migration limits above.
 
 When direct dependent discovery or affected reconciliation scopes are missing, add their tracker-specific operations and update the existing `/reconcile` and resolution/frontier wording needed to use them in the same migration diff. Preserve commands, custom state names, fallback conventions, notes, and the configured authority mode. A parent-only tracker still rejects parentless dependents; do not add an Agent Brief rule or standalone support. Show this complete diff in step 3 before writing, then recheck every capability and the authority mode after the edit.
 
@@ -176,6 +184,8 @@ Validate the expanded reconciliation behavior as well as capability presence: di
 If any capability is still missing, report the setup or migration as incomplete and name each remaining missing capability. Never report it as complete while a gap remains.
 
 When the file was already up to date and no edit was made, the exploration check is this validation.
+
+For GitHub, validation also requires the successful read from the preflight and an on-disk tracker guide with the matching canonical destination and publication safeguards. Report a missing or conflicting destination or safeguards as incomplete.
 
 ### 6. Done
 

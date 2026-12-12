@@ -17,9 +17,53 @@ from ..implementation import implementation_start_gate
 from ..reconciliation import HELD_TRIAGE_STATES, reconciliation_plan, standalone_frontier_numbers
 from ..tracker_contract import (
     RETIRED_STANDALONE_RECORD, TRACKER_CAPABILITIES, ParentReferenceStatus, canonical_tracker_capabilities,
-    direct_parent_reference, gated_tracker_capabilities, missing_tracker_capabilities, resolve_issue_authority,
+    direct_parent_reference, gated_tracker_capabilities, github_destination_preflight_section,
+    missing_tracker_capabilities, resolve_issue_authority,
     tracker_defines_retired_record, tracker_is_current, tracker_standalone_authority,
 )
+
+
+def validate_github_tracker_setup() -> None:
+    seed = "skills/setup-skills/issue-tracker-github.md"
+    guide = "docs/agents/issue-tracker.md"
+    safeguards = github_destination_preflight_section((ROOT / seed).read_text(encoding="utf-8"))
+    if not safeguards:
+        fail(f"{seed}: missing the shared GitHub destination preflight")
+    if safeguards != github_destination_preflight_section((ROOT / guide).read_text(encoding="utf-8")):
+        fail(f"{guide}: GitHub destination safeguards differ from the setup seed")
+    if "share the same GitHub host" not in safeguards:
+        fail(f"{seed}: verify both hosts before creating native issue links")
+
+    setup_path = "skills/setup-skills/SKILL.md"
+    setup = (ROOT / setup_path).read_text(encoding="utf-8")
+    confirm = setup.find("### 3. Confirm and edit")
+    write = setup.find("### 4. Write")
+    if not 0 <= confirm < write:
+        fail(f"{setup_path}: missing or misordered confirm and write steps")
+    tracker_choice = setup[:confirm].partition("**Section A: Issue tracker.**")[2]
+    tracker_choice, next_section, _ = tracker_choice.partition("**Section B:")
+    if not next_section or "GitHub destination preflight" not in tracker_choice:
+        fail(f"{setup_path}: verify the GitHub destination before proposing tracker changes")
+    if "verified GitHub destination" not in setup[confirm:write]:
+        fail(f"{setup_path}: confirm the verified GitHub destination before writing")
+    if "including the GitHub destination and publication safeguards when applicable" not in setup[confirm:write]:
+        fail(f"{setup_path}: require a recorded destination and safeguards before skipping a GitHub migration")
+
+
+def validate_github_publication_contract() -> None:
+    for skill, workflow_step, action in (
+        ("to-spec", "## Process", "publish it to the project issue tracker"),
+        ("to-tickets", "### 1. Gather context", "Work from whatever is already in the conversation context"),
+        ("to-tickets", "### 5. Publish the tickets", "On a real tracker, publish every ticket"),
+        ("wayfinder", "### Chart the map", "**Create the map**"),
+        ("wayfinder", "### Work through the map", "2. Choose the ticket"),
+        ("wayfinder", "3. Resolve it according to", "Record the resolution"),
+    ):
+        relative = f"skills/{skill}/SKILL.md"
+        instructions = (ROOT / relative).read_text(encoding="utf-8")
+        before_action, action_found, _ = instructions.partition(workflow_step)[2].partition(action)
+        if not action_found or "GitHub destination preflight" not in before_action:
+            fail(f"{relative}: missing the GitHub destination preflight before {action!r} in {workflow_step!r}")
 
 
 def validate_tracker_capability_contract() -> None:

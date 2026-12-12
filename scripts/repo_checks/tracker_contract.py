@@ -220,6 +220,11 @@ def resolve_issue_authority(
     return None
 
 
+def github_destination_preflight_section(tracker: str) -> str | None:
+    section = re.search(r"^## GitHub destination preflight\n(.*?)(?=^## |\Z)", tracker, re.M | re.S)
+    return section.group(1) if section else None
+
+
 def branch_satisfied_operation(tracker: str) -> str | None:
     """The optional operation's bullet and its sub-bullets in the implementation workflow, if defined."""
     section = re.search(r"(?ms)^## Implementation workflow\s*$(.*?)(?=^#{1,2}\s|\Z)", tracker)

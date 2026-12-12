@@ -76,6 +76,8 @@ Blocking uses the tracker's **native** dependency relationship: essential becaus
 
 Create issues before writing references between them. Use only tracker identifiers and URLs returned for issues that have actually been created. In the second pass, wire parent and blocker references using those confirmed identifiers. Never write placeholder, guessed, or not-yet-created issue references in a body, dependency edge, or map link.
 
+When publishing a GitHub map or children, use the GitHub destination preflight in `docs/agents/issue-tracker.md`. If the guide lacks that section, apply `setup-skills` for its GitHub destination preflight only, using this project's tracker settings. Use the verified repository explicitly for creation, labels, and parent and blocker links.
+
 The answer isn't part of the body; it's recorded on resolution (see [Work through the map](#work-through-the-map)). Assets created while resolving a ticket are linked from the issue, not pasted in.
 
 ## Ticket Types
@@ -118,7 +120,7 @@ User invokes with a loose idea.
 
 1. **Name the destination.** Apply `grilling`, then `domain-modeling`, to pin down what this map is finding its way to: the spec, decision, or change. The destination fixes the scope, so it's settled first.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. **If this surfaces no fog** (the way to the destination is already clear, the whole journey small enough for one session), you don't need a map. Stop and ask the user how they'd like to proceed.
-3. **Create the map** (label `wayfinder:map`): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
+3. For GitHub, complete the GitHub destination preflight before any writes to publish the map and its children. **Create the map** (label `wayfinder:map`) with Destination and Notes filled in, Decisions-so-far empty, and the fog sketched into **Not yet specified**.
 4. **Create the tickets you can specify now** as child issues of the map, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
 5. **Fire the research passes.** For each `research` ticket you just created, start a fresh conversation context without inherited coordinator history and resolve the tickets in parallel.
 
@@ -133,10 +135,10 @@ User invokes with a loose idea.
 
 User invokes with a map (URL or number). A ticket is **optional**: without one, you pick the next decision, not the user.
 
-1. Load the **map**: the low-res view, not every ticket body.
-2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order. **Claim it**: assign it to yourself before any work.
+1. Load the **map**: the low-res view, not every ticket body. For a bare GitHub map number, run the GitHub destination preflight and use the verified repository explicitly. For a map URL, use the repository in the URL. Use the loaded map's repository explicitly for map operations.
+2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order. On GitHub, scope existing child operations to the selected child's own repository using its canonical issue URL. If a bare number matches children in several repositories, ask for the child's URL before claiming. **Claim it**: assign it to yourself before any work.
 3. Resolve it according to its `wayfinder:<type>` label. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; apply whichever model-invoked skills the `## Notes` block names. If in doubt, apply `grilling`, then `domain-modeling`.
-4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
-5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
+4. When the resolution surfaces new GitHub tickets to publish, complete the GitHub destination preflight before recording the resolution. Reuse an already verified destination if it still matches the current intent. Confirm that the map belongs to the verified repository. If they differ, report both and pause for the user's direction. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
+5. For a GitHub batch, require the verified destination and matching map from step 4 before the first write. Add newly-surfaced tickets (create-then-wire) and graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
