@@ -22,6 +22,44 @@ from ..tracker_contract import (
 )
 
 
+def validate_github_tracker_setup() -> None:
+    seed = "skills/setup-skills/issue-tracker-github.md"
+    guide = "docs/agents/issue-tracker.md"
+    heading = "## GitHub destination preflight"
+
+    def preflight(relative: str) -> str:
+        document = (ROOT / relative).read_text(encoding="utf-8")
+        section = re.search(rf"^{heading}\n(.*?)(?=^## |\Z)", document, re.M | re.S)
+        if section is None:
+            fail(f"{relative}: missing the shared GitHub destination preflight")
+        return section.group(1)
+
+    if preflight(seed) != preflight(guide):
+        fail(f"{guide}: GitHub destination safeguards differ from the setup seed")
+
+    setup = (ROOT / "skills/setup-skills/SKILL.md").read_text(encoding="utf-8")
+    confirm = setup.index("### 3. Confirm and edit")
+    write = setup.index("### 4. Write")
+    if "GitHub destination preflight" not in setup[:confirm]:
+        fail("/setup-skills must verify the GitHub destination before proposing tracker changes")
+    if "verified GitHub destination" not in setup[confirm:write]:
+        fail("/setup-skills must confirm the verified GitHub destination before writing")
+
+
+def validate_github_publication_contract() -> None:
+    for skill, branch, boundary in (
+        ("to-spec", "## Process", "publish it to the project issue tracker"),
+        ("to-tickets", "### 1. Gather context", "Work from whatever is already in the conversation context"),
+        ("wayfinder", "### Chart the map", "**Create the map**"),
+        ("wayfinder", "### Work through the map", "Add newly-surfaced tickets"),
+    ):
+        relative = f"skills/{skill}/SKILL.md"
+        instructions = (ROOT / relative).read_text(encoding="utf-8")
+        before_publication, publication, _ = instructions.partition(branch)[2].partition(boundary)
+        if not publication or "GitHub destination preflight" not in before_publication:
+            fail(f"{relative}: {branch} must verify the intended GitHub destination before publication")
+
+
 def validate_tracker_capability_contract() -> None:
     def read(relative: str) -> str:
         return (ROOT / relative).read_text(encoding="utf-8")

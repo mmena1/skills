@@ -24,7 +24,7 @@ Imports point one way: `scenarios/` modules and `check.py` import models, and mo
 | `review_citations` | The implementation-review source anchor, commit attribution, and aggregation model, with its pinned Git commands. |
 | `native_agents` | In-memory rendering of every role manifest and generated-file ownership in Git. |
 | `deep_review` | Deep-review pinned roles, the lens catalog, and each document rule catalog with its `*_problems` checker. |
-| `scenarios/tracker` | Tracker capability, implementation authority, and standalone authority mode groups. |
+| `scenarios/tracker` | Tracker capability, implementation authority, standalone authority mode, and GitHub destination preflight groups. |
 | `scenarios/implementation` | Review routing, reviewer authorization preflight, working copy, and branch-satisfied blocker groups. The preflight scenarios are simulated instruction scenarios, never observed harness behavior. |
 | `scenarios/reconciliation` | Reconciliation plan scenarios and the reconciliation migration contract. |
 | `scenarios/pr_handoff` | Ticket plan scenarios and the multi-ticket handoff wording. |
