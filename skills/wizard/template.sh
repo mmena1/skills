@@ -12,9 +12,16 @@ set -euo pipefail
 # Wizard library: delightful, consistent UX, identical across every wizard.
 # ──────────────────────────────────────────────────────────────────────────
 
-if [[ -t 1 ]] && command -v tput >/dev/null 2>&1 && [[ "$(tput colors 2>/dev/null || echo 0)" -ge 8 ]]; then
-  BOLD=$(tput bold); DIM=$(tput dim); RESET=$(tput sgr0)
-  BLUE=$(tput setaf 4); GREEN=$(tput setaf 2); YELLOW=$(tput setaf 3); RED=$(tput setaf 1)
+# Enable styling only when the terminal can reset it.
+if [[ -t 1 ]] && command -v tput >/dev/null 2>&1 &&
+   [[ "$(tput colors 2>/dev/null || echo 0)" -ge 8 ]] &&
+   RESET=$(tput sgr0 2>/dev/null) && [[ -n "$RESET" ]]; then
+  BOLD=$(tput bold 2>/dev/null) || BOLD=""
+  DIM=$(tput dim 2>/dev/null) || DIM=""
+  BLUE=$(tput setaf 4 2>/dev/null) || BLUE=""
+  GREEN=$(tput setaf 2 2>/dev/null) || GREEN=""
+  YELLOW=$(tput setaf 3 2>/dev/null) || YELLOW=""
+  RED=$(tput setaf 1 2>/dev/null) || RED=""
 else
   BOLD=""; DIM=""; RESET=""; BLUE=""; GREEN=""; YELLOW=""; RED=""
 fi
