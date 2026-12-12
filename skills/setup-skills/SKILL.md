@@ -167,7 +167,7 @@ Define every entry in the required implementation-workflow capabilities above. A
 
 For GitHub setup, record the canonical destination returned by the preflight.
 
-For a migration, edit the existing tracker file in place. Apply only the confirmed GitHub destination and publication safeguards, missing implementation-workflow capabilities, stale standalone authority wording, and legacy spec terminology changes. Adapt each to the existing tracker choice and vocabulary. Preserve every existing customization and unrelated line.
+For a migration, apply the confirmed tracker diff in place within the migration limits above.
 
 When direct dependent discovery or affected reconciliation scopes are missing, add their tracker-specific operations and update the existing `/reconcile` and resolution/frontier wording needed to use them in the same migration diff. Preserve commands, custom state names, fallback conventions, notes, and the configured authority mode. A parent-only tracker still rejects parentless dependents; do not add an Agent Brief rule or standalone support. Show this complete diff in step 3 before writing, then recheck every capability and the authority mode after the edit.
 

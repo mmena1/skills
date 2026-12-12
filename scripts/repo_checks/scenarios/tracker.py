@@ -17,7 +17,8 @@ from ..implementation import implementation_start_gate
 from ..reconciliation import HELD_TRIAGE_STATES, reconciliation_plan, standalone_frontier_numbers
 from ..tracker_contract import (
     RETIRED_STANDALONE_RECORD, TRACKER_CAPABILITIES, ParentReferenceStatus, canonical_tracker_capabilities,
-    direct_parent_reference, gated_tracker_capabilities, missing_tracker_capabilities, resolve_issue_authority,
+    direct_parent_reference, gated_tracker_capabilities, github_destination_preflight,
+    missing_tracker_capabilities, resolve_issue_authority,
     tracker_defines_retired_record, tracker_is_current, tracker_standalone_authority,
 )
 
@@ -25,17 +26,10 @@ from ..tracker_contract import (
 def validate_github_tracker_setup() -> None:
     seed = "skills/setup-skills/issue-tracker-github.md"
     guide = "docs/agents/issue-tracker.md"
-    heading = "## GitHub destination preflight"
-
-    def preflight(relative: str) -> str:
-        document = (ROOT / relative).read_text(encoding="utf-8")
-        section = re.search(rf"^{heading}\n(.*?)(?=^## |\Z)", document, re.M | re.S)
-        if section is None:
-            fail(f"{relative}: missing the shared GitHub destination preflight")
-        return section.group(1)
-
-    safeguards = preflight(seed)
-    if safeguards != preflight(guide):
+    safeguards = github_destination_preflight((ROOT / seed).read_text(encoding="utf-8"))
+    if not safeguards:
+        fail(f"{seed}: missing the shared GitHub destination preflight")
+    if safeguards != github_destination_preflight((ROOT / guide).read_text(encoding="utf-8")):
         fail(f"{guide}: GitHub destination safeguards differ from the setup seed")
     if "share the same GitHub host" not in safeguards:
         fail(f"{seed}: verify the parent and child hosts before publishing native sub-issues")
@@ -46,7 +40,9 @@ def validate_github_tracker_setup() -> None:
     write = setup.find("### 4. Write")
     if not 0 <= confirm < write:
         fail(f"{setup_path}: missing or misordered confirm and write steps")
-    if "GitHub destination preflight" not in setup[:confirm]:
+    tracker_choice = setup[:confirm].partition("**Section A: Issue tracker.**")[2]
+    tracker_choice, next_section, _ = tracker_choice.partition("**Section B:")
+    if not next_section or "GitHub destination preflight" not in tracker_choice:
         fail(f"{setup_path}: verify the GitHub destination before proposing tracker changes")
     if "verified GitHub destination" not in setup[confirm:write]:
         fail(f"{setup_path}: confirm the verified GitHub destination before writing")
