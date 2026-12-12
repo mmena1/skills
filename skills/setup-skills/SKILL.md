@@ -18,7 +18,7 @@ Scaffold the per-repository configuration that the engineering skills assume:
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
-When a publication skill applies `setup-skills` for its GitHub destination preflight only, apply the [shared preflight](./issue-tracker-github.md#github-destination-preflight) with the target project's tracker settings. Return the verified destination or the reason publication must pause. Tracker configuration stays in the setup workflow below.
+When a publication skill applies `setup-skills` for its GitHub destination preflight only, run the [bundled preflight](./issue-tracker-github.md#github-destination-preflight) in full. Use the project's tracker guide for settings such as its configured repository. The bundled preflight governs even when the project guide contains its own preflight. Return the verified destination or pause without publication writes and report the reason. Tracker configuration stays in the setup workflow below.
 
 ## Required implementation-workflow capabilities
 

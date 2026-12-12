@@ -225,6 +225,18 @@ def github_destination_preflight_section(tracker: str) -> str | None:
     return section.group(1) if section else None
 
 
+def github_destination_candidate(
+    explicit: str | None, remotes: set[str], cli_default: str | None,
+) -> str | None:
+    """Model the bundled preflight's selection for normalized repository identities."""
+    if explicit:
+        return explicit
+    if len(remotes) != 1:
+        return None
+    (candidate,) = remotes
+    return candidate if cli_default in (None, candidate) else None
+
+
 def branch_satisfied_operation(tracker: str) -> str | None:
     """The optional operation's bullet and its sub-bullets in the implementation workflow, if defined."""
     section = re.search(r"(?ms)^## Implementation workflow\s*$(.*?)(?=^#{1,2}\s|\Z)", tracker)

@@ -16,7 +16,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 ### 1. Gather context
 
-For GitHub, run the GitHub destination preflight in `docs/agents/issue-tracker.md` before resolving issue references for the batch or making publication writes. If the guide lacks that section, apply `setup-skills` for its GitHub destination preflight only, using this project's tracker settings. Use the verified repository to resolve bare issue references.
+For GitHub, apply `setup-skills` for its GitHub destination preflight only before resolving issue references for the batch or making publication writes. Use the verified repository to resolve bare issue references.
 
 Work from whatever is already in the conversation context. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments. A spec published by `to-spec` is an issue titled `Spec: <name>` on a remote tracker, or `.scratch/<feature-slug>/spec.md` on the local markdown tracker. A spec published earlier under another name stays resolvable by its exact reference.
 
@@ -67,12 +67,12 @@ Iterate until the user approves the breakdown.
 
 ### 5. Publish the tickets to the configured tracker
 
+For GitHub, confirm that the destination verified in step 1 still matches the user's intent before the first write. If the intended destination changed, apply `setup-skills` for its GitHub destination preflight only and recheck the approved source and relationships for that destination. Use the verified repository explicitly for issue creation and all related operations for this batch, including the initial frontier.
+
 Publish the approved tickets. **How** depends on the tracker `/setup-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
 
 - **Local files**: write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers or titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
 - **A real issue tracker (GitHub, Linear, etc.)**: publish one issue per ticket in dependency order so blocking edges can reference real identifiers. Use native blocking relationships as the canonical gate where the tracker supports them; use body text only as the configured fallback.
-
-For GitHub, confirm that the destination verified in step 1 still matches the user's intent before the first write. If the intended destination changed, repeat the GitHub destination preflight and recheck the approved source and relationships for that destination. Use the verified repository explicitly for issue creation and all related operations for this batch, including the initial frontier.
 
 On a real tracker, publish every ticket without a parent/spec only after the user has approved the proposed breakdown, using the parentless issue template below: a complete Agent Brief as `docs/agents/issue-tracker.md` defines it, followed by the blocking references. That issue-body brief is the ticket's standalone implementation authority, so write no separate authority comment. On GitHub, the brief is trusted only when the publishing account is a human with effective repository permission `write` (including `maintain`) or `admin`; verify this with the tracker's permission check. `author_association` is supplemental context only. If permission is missing or cannot be verified, still publish the approved tickets, but report that standalone authority was not established for those issues and keep every one of them out of the frontier below, in the planned or non-ready state, even when it is unblocked. Tickets with a parent/spec keep the issue template and their parent's approval; never infer authority from a ready label. When `docs/agents/issue-tracker.md` states that standalone authority is unsupported, as the local-markdown tracker does, every ticket gets its parent/spec: never use the parentless template or add an Agent Brief there, and if no approved parent/spec exists, stop and ask for one instead of publishing parentless tickets.
 

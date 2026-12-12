@@ -17,8 +17,8 @@ from ..implementation import implementation_start_gate
 from ..reconciliation import HELD_TRIAGE_STATES, reconciliation_plan, standalone_frontier_numbers
 from ..tracker_contract import (
     RETIRED_STANDALONE_RECORD, TRACKER_CAPABILITIES, ParentReferenceStatus, canonical_tracker_capabilities,
-    direct_parent_reference, gated_tracker_capabilities, github_destination_preflight_section,
-    missing_tracker_capabilities, resolve_issue_authority,
+    direct_parent_reference, gated_tracker_capabilities, github_destination_candidate,
+    github_destination_preflight_section, missing_tracker_capabilities, resolve_issue_authority,
     tracker_defines_retired_record, tracker_is_current, tracker_standalone_authority,
 )
 
@@ -51,19 +51,56 @@ def validate_github_tracker_setup() -> None:
 
 
 def validate_github_publication_contract() -> None:
-    for skill, workflow_step, action in (
-        ("to-spec", "## Process", "publish it to the project issue tracker"),
-        ("to-tickets", "### 1. Gather context", "Work from whatever is already in the conversation context"),
-        ("to-tickets", "### 5. Publish the tickets", "On a real tracker, publish every ticket"),
-        ("wayfinder", "### Chart the map", "**Create the map**"),
-        ("wayfinder", "### Work through the map", "2. Choose the ticket"),
-        ("wayfinder", "3. Resolve it according to", "Record the resolution"),
+    canonical_preflight = "apply `setup-skills` for its GitHub destination preflight only"
+    for skill, workflow_step, action, trigger in (
+        ("to-spec", "## Process", "publish it to the project issue tracker", "For GitHub, "),
+        ("to-tickets", "### 1. Gather context", "Work from whatever is already in the conversation context", "For GitHub, "),
+        (
+            "to-tickets", "### 5. Publish the tickets", "Publish the approved tickets",
+            "If the intended destination changed, ",
+        ),
+        ("wayfinder", "### Chart the map", "**Create the map**", "For GitHub, "),
+        ("wayfinder", "### Work through the map", "2. Choose the ticket", "Before resolving a bare GitHub map number, "),
+        (
+            "wayfinder", "3. Resolve it according to", "Record the resolution",
+            "When the resolution surfaces new GitHub tickets to publish, ",
+        ),
     ):
         relative = f"skills/{skill}/SKILL.md"
         instructions = (ROOT / relative).read_text(encoding="utf-8")
         before_action, action_found, _ = instructions.partition(workflow_step)[2].partition(action)
-        if not action_found or "GitHub destination preflight" not in before_action:
-            fail(f"{relative}: missing the GitHub destination preflight before {action!r} in {workflow_step!r}")
+        if not action_found or trigger + canonical_preflight not in before_action:
+            fail(
+                f"{relative}: require the bundled GitHub destination preflight "
+                f"before {action!r} in {workflow_step!r}, even with a partial tracker guide"
+            )
+
+    setup_path = "skills/setup-skills/SKILL.md"
+    setup = (ROOT / setup_path).read_text(encoding="utf-8")
+    if "The bundled preflight governs even when the project guide contains its own preflight." not in setup:
+        fail(f"{setup_path}: a local preflight section must never bypass the bundled preflight")
+
+    # A heading-only check would accept this local workflow and use the reachable
+    # upstream default. Simulate the bundled rule with the same fork evidence.
+    partial_guide = (
+        "# Issue tracker: GitHub\n\n## GitHub destination preflight\n\n"
+        "Use `gh repo view` to select the repository.\n"
+    )
+    if not github_destination_preflight_section(partial_guide):
+        fail("partial GitHub guide scenario must contain a preflight heading")
+    fork = "contributor/project"
+    upstream = "maintainer/project"
+    remotes = {fork, upstream}
+    canonical_lookups = {fork: fork, upstream: upstream}
+    for explicit, lookups, expected_writes in (
+        (None, canonical_lookups, []),
+        (fork, canonical_lookups, [fork]),
+        (fork, {fork: upstream}, []),
+    ):
+        destination = github_destination_candidate(explicit, remotes, cli_default=upstream)
+        writes = [destination] if destination and lookups.get(destination) == destination else []
+        if writes != expected_writes:
+            fail(f"{setup_path}: partial guide and competing fork remotes routed publication to {writes!r}")
 
 
 def validate_tracker_capability_contract() -> None:
