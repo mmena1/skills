@@ -51,18 +51,19 @@ def validate_github_tracker_setup() -> None:
 
 
 def validate_github_publication_contract() -> None:
-    for skill, branch, boundary in (
+    for skill, workflow_step, action in (
         ("to-spec", "## Process", "publish it to the project issue tracker"),
         ("to-tickets", "### 1. Gather context", "Work from whatever is already in the conversation context"),
+        ("to-tickets", "### 5. Publish the tickets", "On a real tracker, publish every ticket"),
         ("wayfinder", "### Chart the map", "**Create the map**"),
         ("wayfinder", "### Work through the map", "2. Choose the ticket"),
         ("wayfinder", "3. Resolve it according to", "Record the resolution"),
     ):
         relative = f"skills/{skill}/SKILL.md"
         instructions = (ROOT / relative).read_text(encoding="utf-8")
-        before_publication, publication, _ = instructions.partition(branch)[2].partition(boundary)
-        if not publication or "GitHub destination preflight" not in before_publication:
-            fail(f"{relative}: {branch} must verify the intended GitHub destination before publication")
+        before_action, action_found, _ = instructions.partition(workflow_step)[2].partition(action)
+        if not action_found or "GitHub destination preflight" not in before_action:
+            fail(f"{relative}: missing the GitHub destination preflight before {action!r} in {workflow_step!r}")
 
 
 def validate_tracker_capability_contract() -> None:
