@@ -21,12 +21,21 @@ class WizardTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.directory = Path(self.temp.name)
 
-    def run_wizard(self, stages, *, input="", env=None):
+    def run_wizard(self, stages, *, input="", env=None, stdout=subprocess.PIPE):
         return subprocess.run(
             [shutil.which("bash"), "-c", LIBRARY + "\n" + stages],
-            cwd=self.directory, input=input, text=True, capture_output=True,
+            cwd=self.directory, input=input, text=True, stdout=stdout, stderr=subprocess.PIPE,
             env={**os.environ, "ENV_FILE": ".env", **(env or {})}, timeout=10,
         )
+
+    def run_wizard_on_terminal(self, stages, *, input="", env=None):
+        master, slave = os.openpty()
+        with os.fdopen(master, "rb", buffering=0) as output, os.fdopen(slave, "wb") as terminal:
+            result = self.run_wizard(stages, input=input, env=env, stdout=terminal)
+            # Keep the slave open while draining the short test output.
+            os.set_blocking(master, False)
+            result.stdout = (output.readall() or b"").decode("utf-8")
+        return result
 
     def assert_success(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -237,27 +246,80 @@ finish
 ''', input="\nvisible value\nsecret value\n\n"))
 
     @unittest.skipUnless(hasattr(os, "openpty"), "requires a Unix terminal")
+    def test_startup_tolerates_missing_terminal_styling(self):
+        tput = self.directory / "tput"
+        tput.write_text(r'''#!/bin/sh
+case "$*" in
+    colors) printf '8\n' ;;
+    clear) ;;
+    bold) printf '\033[1m' ;;
+    dim) printf '\033[2m' ;;
+    sgr0) printf '\033[0m' ;;
+    'setaf 4') printf '\033[34m' ;;
+    'setaf 2') printf '\033[32m' ;;
+    'setaf 3') printf '\033[33m' ;;
+    'setaf 1') printf '\033[31m' ;;
+    *) exit 2 ;;
+esac
+if [ "$*" = "$TEST_FAILED_CAPABILITY" ]; then
+    printf 'unsupported capability: %s\n' "$*" >&2
+    exit 1
+fi
+''')
+        tput.chmod(0o755)
+        env = {"PATH": str(self.directory) + os.pathsep + os.environ["PATH"]}
+        stages = '''
+TOTAL_STAGES=1
+banner 'Test setup'
+stage 'First stage'
+warn 'Test warning'
+printf '%s  Test error%s\\n' "$RED" "$RESET"
+finish
+'''
+        expected_styles = {
+            "bold": "\x1b[1m",
+            "dim": "\x1b[2m",
+            "sgr0": "\x1b[0m",
+            "setaf 4": "\x1b[34m",
+            "setaf 2": "\x1b[32m",
+            "setaf 3": "\x1b[33m",
+            "setaf 1": "\x1b[31m",
+        }
+        for failed in (None, *expected_styles):
+            with self.subTest(failed_capability=failed):
+                result = self.run_wizard_on_terminal(
+                    stages, input="\n", env={**env, "TEST_FAILED_CAPABILITY": failed or ""},
+                )
+                self.assert_success(result)
+                self.assertIn("Test setup", result.stdout)
+                self.assertIn("▸ Stage 1/1 · First stage", result.stdout)
+                self.assertIn("✓ Setup complete", result.stdout)
+                if failed is None:
+                    self.assertIn("\x1b[1m\x1b[34m  Test setup\x1b[0m", result.stdout)
+                    self.assertIn("\x1b[1m\x1b[34m▸ Stage 1/1 · First stage\x1b[0m", result.stdout)
+                    for sequence in expected_styles.values():
+                        self.assertIn(sequence, result.stdout)
+                elif failed == "sgr0":
+                    self.assertNotIn("\x1b", result.stdout)
+                else:
+                    self.assertNotIn(expected_styles[failed], result.stdout)
+
+        piped = self.run_wizard(stages, input="\n", env={**env, "TEST_FAILED_CAPABILITY": ""})
+        self.assert_success(piped)
+        self.assertIn("Test setup", piped.stdout)
+        self.assertIn("▸ Stage 1/1 · First stage", piped.stdout)
+        self.assertIn("✓ Setup complete", piped.stdout)
+        self.assertNotIn("\x1b", piped.stdout)
+
+    @unittest.skipUnless(hasattr(os, "openpty"), "requires a Unix terminal")
     def test_failed_clear_does_not_stop_stage_on_terminal(self):
-        opener, terminal = os.openpty()
-        try:
-            result = subprocess.run(
-                [shutil.which("bash"), "-c", LIBRARY + '''
+        result = self.run_wizard_on_terminal('''
 tput() { return 1; }
 stage 'Continue after failed clear'
 printf 'FLOW_CONTINUED'
-'''], cwd=self.directory, stdin=subprocess.DEVNULL,
-                stdout=terminal, stderr=terminal, timeout=10,
-            )
-            os.set_blocking(opener, False)
-            try:
-                output = os.read(opener, 8192).decode()
-            except BlockingIOError:
-                output = ""
-            self.assertEqual(result.returncode, 0, output)
-            self.assertIn("FLOW_CONTINUED", output)
-        finally:
-            os.close(opener)
-            os.close(terminal)
+''')
+        self.assert_success(result)
+        self.assertIn("FLOW_CONTINUED", result.stdout)
 
 
 if __name__ == "__main__":
