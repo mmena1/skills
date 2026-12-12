@@ -18,7 +18,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below. For GitHub, run the GitHub destination preflight in `docs/agents/issue-tracker.md` before any publication writes. If the guide lacks that section, use the rule in the GitHub tracker template shipped with `setup-skills`, applying any destination already configured for this project. Ask for the intended repository when the rule calls for it. Use the verified repository explicitly for creation and related tracker operations.
+3. Write the spec using the template below. For GitHub, run the GitHub destination preflight in `docs/agents/issue-tracker.md` before any publication writes. If the guide lacks that section, apply `setup-skills` for its GitHub destination preflight only, using this project's tracker settings. Ask for the intended repository when the rule calls for it. Use the verified repository explicitly for creation and related tracker operations.
 
    Then publish it to the project issue tracker under the spec naming convention. The artifact is always a spec, whatever the tracker:
    - Remote trackers (GitHub, GitLab, and other issue-based trackers): the spec issue title starts with `Spec: ` followed by the spec name, as in `Spec: <name>`.

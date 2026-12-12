@@ -76,7 +76,7 @@ Blocking uses the tracker's **native** dependency relationship: essential becaus
 
 Create issues before writing references between them. Use only tracker identifiers and URLs returned for issues that have actually been created. In the second pass, wire parent and blocker references using those confirmed identifiers. Never write placeholder, guessed, or not-yet-created issue references in a body, dependency edge, or map link.
 
-When publishing a GitHub map or children, use the GitHub destination preflight in `docs/agents/issue-tracker.md`. If the guide lacks that section, use the rule in the GitHub tracker template shipped with `setup-skills`, applying any destination already configured for this project. Use the verified repository explicitly for creation, labels, and parent and blocker links.
+When publishing a GitHub map or children, use the GitHub destination preflight in `docs/agents/issue-tracker.md`. If the guide lacks that section, apply `setup-skills` for its GitHub destination preflight only, using this project's tracker settings. Use the verified repository explicitly for creation, labels, and parent and blocker links.
 
 The answer isn't part of the body; it's recorded on resolution (see [Work through the map](#work-through-the-map)). Assets created while resolving a ticket are linked from the issue, not pasted in.
 

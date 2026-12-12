@@ -18,6 +18,8 @@ Scaffold the per-repository configuration that the engineering skills assume:
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
+When a publication skill applies `setup-skills` for its GitHub destination preflight only, apply the [shared preflight](./issue-tracker-github.md#github-destination-preflight) with the target project's tracker settings. Return the verified destination or the reason publication must pause. Tracker configuration stays in the setup workflow below.
+
 ## Required implementation-workflow capabilities
 
 This is the one canonical list of capabilities a complete `docs/agents/issue-tracker.md` defines. It is the union of what `/to-tickets`, `/implement`, and `/reconcile` require from the tracker. The exploration check and the post-write validation both use this list, so check every entry each time; never stop at the first gap.
