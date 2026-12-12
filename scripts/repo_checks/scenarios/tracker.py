@@ -17,7 +17,7 @@ from ..implementation import implementation_start_gate
 from ..reconciliation import HELD_TRIAGE_STATES, reconciliation_plan, standalone_frontier_numbers
 from ..tracker_contract import (
     RETIRED_STANDALONE_RECORD, TRACKER_CAPABILITIES, ParentReferenceStatus, canonical_tracker_capabilities,
-    direct_parent_reference, gated_tracker_capabilities, github_destination_preflight,
+    direct_parent_reference, gated_tracker_capabilities, github_destination_preflight_section,
     missing_tracker_capabilities, resolve_issue_authority,
     tracker_defines_retired_record, tracker_is_current, tracker_standalone_authority,
 )
@@ -26,13 +26,13 @@ from ..tracker_contract import (
 def validate_github_tracker_setup() -> None:
     seed = "skills/setup-skills/issue-tracker-github.md"
     guide = "docs/agents/issue-tracker.md"
-    safeguards = github_destination_preflight((ROOT / seed).read_text(encoding="utf-8"))
+    safeguards = github_destination_preflight_section((ROOT / seed).read_text(encoding="utf-8"))
     if not safeguards:
         fail(f"{seed}: missing the shared GitHub destination preflight")
-    if safeguards != github_destination_preflight((ROOT / guide).read_text(encoding="utf-8")):
+    if safeguards != github_destination_preflight_section((ROOT / guide).read_text(encoding="utf-8")):
         fail(f"{guide}: GitHub destination safeguards differ from the setup seed")
     if "share the same GitHub host" not in safeguards:
-        fail(f"{seed}: verify the parent and child hosts before publishing native sub-issues")
+        fail(f"{seed}: verify both hosts before creating native issue links")
 
     setup_path = "skills/setup-skills/SKILL.md"
     setup = (ROOT / setup_path).read_text(encoding="utf-8")

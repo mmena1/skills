@@ -220,7 +220,7 @@ def resolve_issue_authority(
     return None
 
 
-def github_destination_preflight(tracker: str) -> str | None:
+def github_destination_preflight_section(tracker: str) -> str | None:
     section = re.search(r"^## GitHub destination preflight\n(.*?)(?=^## |\Z)", tracker, re.M | re.S)
     return section.group(1) if section else None
 
