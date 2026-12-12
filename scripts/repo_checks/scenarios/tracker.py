@@ -34,16 +34,24 @@ def validate_github_tracker_setup() -> None:
             fail(f"{relative}: missing the shared GitHub destination preflight")
         return section.group(1)
 
-    if preflight(seed) != preflight(guide):
+    safeguards = preflight(seed)
+    if safeguards != preflight(guide):
         fail(f"{guide}: GitHub destination safeguards differ from the setup seed")
+    if "share the same GitHub host" not in safeguards:
+        fail(f"{seed}: verify the parent and child hosts before publishing native sub-issues")
 
-    setup = (ROOT / "skills/setup-skills/SKILL.md").read_text(encoding="utf-8")
-    confirm = setup.index("### 3. Confirm and edit")
-    write = setup.index("### 4. Write")
+    setup_path = "skills/setup-skills/SKILL.md"
+    setup = (ROOT / setup_path).read_text(encoding="utf-8")
+    confirm = setup.find("### 3. Confirm and edit")
+    write = setup.find("### 4. Write")
+    if not 0 <= confirm < write:
+        fail(f"{setup_path}: missing or misordered confirm and write steps")
     if "GitHub destination preflight" not in setup[:confirm]:
-        fail("/setup-skills must verify the GitHub destination before proposing tracker changes")
+        fail(f"{setup_path}: verify the GitHub destination before proposing tracker changes")
     if "verified GitHub destination" not in setup[confirm:write]:
-        fail("/setup-skills must confirm the verified GitHub destination before writing")
+        fail(f"{setup_path}: confirm the verified GitHub destination before writing")
+    if "including the GitHub destination and publication safeguards when applicable" not in setup[confirm:write]:
+        fail(f"{setup_path}: require a recorded destination and safeguards before skipping a GitHub migration")
 
 
 def validate_github_publication_contract() -> None:
@@ -51,7 +59,8 @@ def validate_github_publication_contract() -> None:
         ("to-spec", "## Process", "publish it to the project issue tracker"),
         ("to-tickets", "### 1. Gather context", "Work from whatever is already in the conversation context"),
         ("wayfinder", "### Chart the map", "**Create the map**"),
-        ("wayfinder", "### Work through the map", "Add newly-surfaced tickets"),
+        ("wayfinder", "### Work through the map", "2. Choose the ticket"),
+        ("wayfinder", "3. Resolve it according to", "Record the resolution"),
     ):
         relative = f"skills/{skill}/SKILL.md"
         instructions = (ROOT / relative).read_text(encoding="utf-8")
