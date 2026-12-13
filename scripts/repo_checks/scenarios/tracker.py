@@ -26,13 +26,23 @@ from ..tracker_contract import (
 def validate_github_tracker_setup() -> None:
     seed = "skills/setup-skills/issue-tracker-github.md"
     guide = "docs/agents/issue-tracker.md"
-    safeguards = github_destination_preflight_section((ROOT / seed).read_text(encoding="utf-8"))
+    seed_text = (ROOT / seed).read_text(encoding="utf-8")
+    guide_text = (ROOT / guide).read_text(encoding="utf-8")
+    safeguards = github_destination_preflight_section(seed_text)
     if not safeguards:
         fail(f"{seed}: missing the shared GitHub destination preflight")
-    if safeguards != github_destination_preflight_section((ROOT / guide).read_text(encoding="utf-8")):
+    if safeguards != github_destination_preflight_section(guide_text):
         fail(f"{guide}: GitHub destination safeguards differ from the setup seed")
     if "share the same GitHub host" not in safeguards:
         fail(f"{seed}: verify both hosts before creating native issue links")
+
+    frontier = re.compile(r"^- \*\*Frontier query\*\*.*?(?=^- \*\*Claim\*\*)", re.MULTILINE | re.DOTALL)
+    seed_query = frontier.search(seed_text)
+    guide_query = frontier.search(guide_text)
+    if not seed_query or not guide_query or seed_query[0] != guide_query[0]:
+        fail(f"{guide}: Wayfinder frontier query differs from the setup seed or is missing")
+    if "gh api --hostname '<host>' --paginate 'repos/<owner>/<repo>/issues/<map>/sub_issues" not in seed_query[0]:
+        fail(f"{seed}: Wayfinder must paginate the verified map's native sub-issues endpoint")
 
     setup_path = "skills/setup-skills/SKILL.md"
     setup = (ROOT / setup_path).read_text(encoding="utf-8")
