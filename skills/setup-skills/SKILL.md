@@ -45,12 +45,11 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 - `git remote -v`: which repositories do the fetch and push remotes name? Use Git's output in ordinary checkouts and linked worktrees.
 - Supported instruction files at the repository root, especially `AGENTS.md` and `CLAUDE.md`: which already exist, and does one already contain an `## Agent skills` section?
-- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` and `CONTEXT-MAP.md` they replace (including per-context legacy files that a map points to)
-- `docs/adr/` and any `src/*/docs/adr/` directories
+- Domain configuration in `docs/agents/domain.md`, root `GLOSSARY.md` and `GLOSSARY-MAP.md` or their legacy `CONTEXT` equivalents, and the per-context glossaries linked from a map. Read ADRs at their configured locations or under `docs/adr/` and `src/*/docs/adr/`.
+- Representative domain models and workflows. Look for concepts with different meanings, lifecycles, or business rules in different parts of the repo, and for shared meanings and rules across workflows. Assess these signals independently of programming language, package manager, package boundaries and counts, and deployment topology. Record what supports one domain language or distinct bounded contexts, and where the evidence is inconclusive, for Section C.
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
-- Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
 
 When `docs/agents/issue-tracker.md` already exists, identify its tracker choice, custom state names, commands, fallbacks, and user-authored notes. Then check it against every entry in the required implementation-workflow capabilities above, not only the first gap you notice, and record the complete set of missing capabilities. Template wording that clarifies an existing capability without adding one, such as the multi-ticket PR/merge handoff, is not a missing capability: a tracker without it stays current, and the clarification is only an optional refresh. The optional branch-satisfied blockers operation is not a required capability either: a tracker without it, including the local Markdown template and an existing GitHub configuration, stays current, so never report its absence as a gap; offering it to a GitHub tracker is only an optional refresh. When the file names the operation but omits any of its conditions, that incomplete operation is a remaining gap: propose completing it from the GitHub seed or removing it, because an incomplete copy grants nothing and `/implement` ignores it. Finally, classify its standalone authority mode, judged by what the file states in its own vocabulary:
 
@@ -69,7 +68,7 @@ An older contract that refreshes only the trigger's normal scope is missing affe
 
 Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
 
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's no monorepo).
+Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches. Skip questions that exploration already settled.
 
 **Section A: Issue tracker.**
 
@@ -95,9 +94,15 @@ If it is installed, ask exactly one question:
 
 The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates.
 
-**Section C: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
+**Section C: Domain docs.** Use the domain evidence recorded in exploration. If a layout is already configured in the domain guide or established by existing glossary files, retain it, including glossary links and ADR locations. Handle legacy names through Glossary migration below.
 
-Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
+For a new layout:
+
+- When the evidence supports one domain language, use the **single-context** default with a root `GLOSSARY.md` and proceed to the draft in step 3.
+- When the evidence supports distinct bounded contexts, explain what distinguishes their domain languages, offer **multi-context** with a root `GLOSSARY-MAP.md` linking to per-context `GLOSSARY.md` files, and confirm which layout the user wants before applying it.
+- When the evidence is inconclusive, explain what is unclear. Ask the user to clarify if the answer could change the layout. Otherwise use the single-context default.
+
+Use existing ADR locations for either layout. For a new ADR location, follow the domain template.
 
 **Glossary migration.** When exploration found a legacy `CONTEXT.md` or `CONTEXT-MAP.md`, offer a content-preserving rename to the matching `GLOSSARY` name, and wait for confirmation before touching anything. Do not create a parallel glossary, and do not use symlinks.
 
@@ -160,7 +165,7 @@ Then write the docs files using the seed templates in this skill folder as a sta
 - [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
-- [domain.md](./domain.md): domain doc consumer rules + layout
+- [domain.md](./domain.md): seed for new domain doc guidance. Use the layout and paths from Section C and retain any existing configuration.
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 Define every entry in the required implementation-workflow capabilities above. Also state its standalone authority mode: parent-only, or standalone-capable with the complete Agent Brief rule from the GitHub seed adapted to that tracker. Tracker-specific commands and state names belong in that file so `/implement` and `/reconcile` do not need tracker-specific branches.
