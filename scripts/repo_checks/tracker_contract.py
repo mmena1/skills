@@ -225,6 +225,14 @@ def github_destination_preflight_section(tracker: str) -> str | None:
     return section.group(1) if section else None
 
 
+def github_wayfinder_frontier_query(tracker: str) -> str | None:
+    section = re.search(r"^## Wayfinding operations\n(.*?)(?=^## |\Z)", tracker, re.M | re.S)
+    if section is None:
+        return None
+    query = re.search(r"^- \*\*Frontier query\*\*:[^\n]*(?:\n  [^\n]+)*", section[1], re.M)
+    return query[0] if query else None
+
+
 def github_destination_candidate(
     explicit: str | None, remotes: set[str], cli_default: str | None,
 ) -> str | None:

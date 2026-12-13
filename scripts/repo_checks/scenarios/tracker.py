@@ -18,7 +18,8 @@ from ..reconciliation import HELD_TRIAGE_STATES, reconciliation_plan, standalone
 from ..tracker_contract import (
     RETIRED_STANDALONE_RECORD, TRACKER_CAPABILITIES, ParentReferenceStatus, canonical_tracker_capabilities,
     direct_parent_reference, gated_tracker_capabilities, github_destination_candidate,
-    github_destination_preflight_section, missing_tracker_capabilities, resolve_issue_authority,
+    github_destination_preflight_section, github_wayfinder_frontier_query, missing_tracker_capabilities,
+    resolve_issue_authority,
     tracker_defines_retired_record, tracker_is_current, tracker_standalone_authority,
 )
 
@@ -36,12 +37,15 @@ def validate_github_tracker_setup() -> None:
     if "share the same GitHub host" not in safeguards:
         fail(f"{seed}: verify both hosts before creating native issue links")
 
-    frontier = re.compile(r"^- \*\*Frontier query\*\*.*?(?=^- \*\*Claim\*\*)", re.MULTILINE | re.DOTALL)
-    seed_query = frontier.search(seed_text)
-    guide_query = frontier.search(guide_text)
-    if not seed_query or not guide_query or seed_query[0] != guide_query[0]:
-        fail(f"{guide}: Wayfinder frontier query differs from the setup seed or is missing")
-    if "gh api --hostname '<host>' --paginate 'repos/<owner>/<repo>/issues/<map>/sub_issues" not in seed_query[0]:
+    seed_query = github_wayfinder_frontier_query(seed_text)
+    guide_query = github_wayfinder_frontier_query(guide_text)
+    if not seed_query:
+        fail(f"{seed}: missing the Wayfinder frontier query")
+    if not guide_query:
+        fail(f"{guide}: missing the Wayfinder frontier query")
+    if seed_query != guide_query:
+        fail(f"{guide}: Wayfinder frontier query differs from {seed}")
+    if "gh api --hostname '<host>' --paginate 'repos/<owner>/<repo>/issues/<map>/sub_issues" not in seed_query:
         fail(f"{seed}: Wayfinder must paginate the verified map's native sub-issues endpoint")
 
     setup_path = "skills/setup-skills/SKILL.md"
