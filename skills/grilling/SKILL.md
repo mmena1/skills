@@ -5,7 +5,9 @@ description: Grill the user relentlessly about a plan, decision, or idea. Use wh
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+Work the tree in **rounds**. The **frontier** is every decision whose decision and factual prerequisites are already settled. Before sending a round, resolve any facts that could materially change an included question's premise, options, or recommendation. Revise or remove proposed questions that the evidence has already invalidated. Ask all ready, independent questions in one round. Number each question and give your recommended answer.
+
+Once sent, keep the round's membership, numbering, wording, and recommendations fixed while the user answers. A partial reply or a research result does not start a new round. Wait for the user to finish with the active round before sending another batch.
 
 Format a round like so:
 
@@ -21,9 +23,9 @@ Format a round like so:
 ➡️ <your recommended answer>
 ```
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+At the start of the next round, explain any new evidence that materially invalidated a sent question. Identify the question by its original number and round, explicitly withdraw or reopen it, and treat affected answers as provisional. Carry forward unaffected answers. Recompute the frontier using the answers that are still settled and the new evidence. Defer follow-up questions until both their decision and factual prerequisites are settled.
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
+Finding _facts_ is your job, never the user's. When a question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it. Hold questions affected by an unsettled fact and ask the rest of the ready frontier together. Unrelated fact-finding can continue while the user answers. The _decisions_ are the user's: put each to them and wait.
 
 Start each independent fact-finding task in a fresh conversation context without inherited coordinator history. Explicitly set `fork_turns: none` when the active dispatch tool exposes it; otherwise use a documented non-fork worker mechanism. Distinguish tool-exposed controls, documented behavior, and unknown capability; do not invent parameters or call an instruction to ignore history isolation. Fresh context retains governing instructions and permissions and does not isolate the filesystem.
 
