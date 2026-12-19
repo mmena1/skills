@@ -48,6 +48,8 @@ If the concept you need isn't in the glossary yet, that's a signal: either you'r
 
 ## Flag ADR conflicts
 
+Follow replacement links before relying on an ADR as the current governing decision. Flag discrepancies between what ships and the recorded decision, and ask the maintainer to resolve missing or broken replacement links or conflicting approval evidence.
+
 If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
 
 > _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_

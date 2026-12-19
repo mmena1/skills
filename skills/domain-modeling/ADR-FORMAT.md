@@ -18,13 +18,23 @@ That's it. An ADR can be a single paragraph. The value is in recording *that* a 
 
 Only include these when they add genuine value. Most ADRs won't need them.
 
-- **Status** frontmatter (`proposed | accepted | deprecated | superseded by ADR-NNNN`): useful when decisions are revisited
+- **Status** frontmatter (`proposed | accepted | deprecated | abandoned | superseded by ADR-NNNN`): useful when decisions are revisited
 - **Considered Options**: only when the rejected alternatives are worth remembering
 - **Consequences**: only when non-obvious downstream effects need to be called out
 
 ## Numbering
 
 Scan `docs/adr/` for the highest existing number and increment by one.
+
+## Decision lifecycle
+
+Code shows what ships. Recorded approval in the project's governing workflow establishes which decision governs. Report discrepancies between the two. Status is optional. Reconcile stale status when documented evidence establishes an outcome.
+
+- **Supersession or reversal.** Once the replacement decision is approved, record it in a new ADR with the next number. Explain why the decision changed and add a visible link back to the ADR it replaces. Keep the original at its existing path with its rationale intact, and add a visible link from it to the replacement. If the original has a Status field, update it to reflect the supersession.
+- **Shipped proposal.** If the governing workflow records approval, reconcile a proposed status to accepted. If approval is missing, keep the proposal unapproved and report how the implementation differs from the last confirmed decision.
+- **Abandoned proposal.** When the maintainer confirms abandonment, mark the proposal as abandoned in its ADR, using the Status field if present. Retain its rationale.
+
+When relying on an existing ADR, follow its replacement links to identify the current governing decision. If an ADR is known or marked as superseded but its replacement link is missing or the target cannot be resolved, flag the ambiguity for the maintainer. Do the same when approval evidence conflicts. Wait for the maintainer to resolve the ambiguity before treating a replacement as governing.
 
 ## When to offer an ADR
 
