@@ -68,6 +68,17 @@ def validate_implementation_review_routing_contract() -> None:
         if required not in implementation_review:
             fail(f"implementation-review report contract is missing {required!r}")
 
+    standards_brief = implementation_review.partition("**Standards sub-agent prompt**")[2].partition("**Spec sub-agent prompt**")[0]
+    spec_brief = implementation_review.partition("**Spec sub-agent prompt**")[2].partition("The Standards report is always applicable.")[0]
+    for axis, brief in (("Standards", standards_brief), ("Spec", spec_brief)):
+        if "Under 400 words" in brief or "400-word" in brief:
+            fail(f"{axis} reviewer brief must not impose a report-length cap")
+        if "Report concisely but completely" not in brief or "do not omit findings or evidence to meet a report-length limit" not in brief:
+            fail(f"{axis} reviewer brief must request concise, complete findings without length-based omissions")
+    incomplete_report_contract = implementation_review.partition("If an applicable sub-agent fails")[2].partition("End a complete report")[0]
+    if "explicitly says its report or review is incomplete" not in incomplete_report_contract or "include and preserve any report that did arrive" not in incomplete_report_contract:
+        fail("implementation-review must preserve completed reports and mark explicit partial reports incomplete")
+
     review_step = implement.partition("## 5. Commit, review, and converge")[2].partition("## 6.")[0]
     native_compose = review_step.find("Compose the `implementation-review` skill natively")
     compatibility_fallback = review_step.find("On a harness that cannot compose installed skills")
