@@ -29,4 +29,14 @@ Start each independent fact-finding task in a fresh conversation context without
 
 Supply a self-contained brief with the bounded factual question, scope and constraints, relevant settled decisions, required instructions or accessible context pointers, source expectations, and the expected evidence and limitations. Ask for a final response to this coordinator; the worker finds facts and leaves decisions to the user. Same-task clarifications stay within that question's evidence. If fresh delegation is unavailable or unknown, report the limitation, leave the affected prerequisite unsettled, and continue the independent frontier.
 
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+## Completion
+
+Before declaring the session complete, check the whole design tree within the agreed scope. Every material factual prerequisite must be verified, and the user must have settled every load-bearing decision. Use the fact-finding workflow above to check readily accessible material facts. Recording an unchecked assumption does not settle it.
+
+An empty frontier can still leave work open. Identify each unsettled material prerequisite and the decisions that depend on it:
+
+- **Pending** while evidence is being gathered. Keep the session open and use the evidence to revisit the affected decisions and recompute the frontier when it arrives.
+- **Blocked** when required evidence cannot be established, including when fresh delegation fails, is unavailable, or cannot be verified. Report what prevented verification and leave the affected prerequisites unsettled.
+- **Conditional** when the user explicitly accepts a decision subject to an unresolved fact. Preserve the agreed conditions and the uncertainty. Treat the decision as conditional until the prerequisite is verified and the affected decision is settled.
+
+Keep pending, blocked, or conditional work distinct from completion. Once the tree meets the completion criteria, ask the user to confirm your shared understanding before acting or handing off the completed design.

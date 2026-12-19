@@ -72,7 +72,7 @@ Side effects happen inline as decisions crystallize; apply `domain-modeling` to 
 - **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to the project's existing glossary (`GLOSSARY.md`, or its legacy `CONTEXT.md` name). Create `GLOSSARY.md` lazily only if neither exists.
 - **Sharpening a fuzzy term during the conversation?** Update the existing glossary right there.
 - **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
-- **User accepts a candidate with a load-bearing commitment?** Persist the accepted decision and the rejected tradeoffs that shaped it:
+- **User accepts a candidate with a settled load-bearing commitment?** Persist the accepted decision and the rejected tradeoffs that shaped it:
   - If an artifact that already holds supplemental decision context exists (an ADR or an artifact from the Explore inputs), record them there.
   - Otherwise offer an ADR, framed as: _"Want me to record this as an ADR so later implementation reviews can tell the approved design from drift?"_ Offer only when a future reader would need it, the same bar as for rejections.
   - If the user declines, or the decision does not meet that bar, say explicitly that no supplemental decision context was persisted and that the conversation will not be available later.
@@ -80,12 +80,14 @@ Side effects happen inline as decisions crystallize; apply `domain-modeling` to 
 
 #### Completion criteria
 
-The grilling is complete when every **load-bearing architectural commitment** is settled and every **implementation choice intentionally left open** is named as open.
+Apply the `grilling` completion and confirmation rules, including verification of material factual prerequisites. Settle every **load-bearing architectural commitment** and name every **implementation choice intentionally left open** as open.
 
 - **Load-bearing commitments** are the external module interface, ownership, invariants, and any internal seam that is itself part of the decision. Settle these.
 - **Open implementation choices** are everything else. Leave them to the implementer, so the design stays reviewable without a complete internal decomposition.
 
 Interface depth does not require one implementation class, file, or function. Internal seams and internal test surfaces stay valid and stay open unless they are themselves load-bearing.
+
+For a pending, blocked, or conditional outcome, report the outstanding prerequisites and affected commitments. Keep any accepted conditions and their uncertainty explicit. Proceed to the review handoff only after grilling is complete and the user confirms shared understanding.
 
 ### 4. Review handoff
 

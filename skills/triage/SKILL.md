@@ -78,6 +78,7 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 4. **Grill (if needed).** If the request needs fleshing out, apply `grilling`, then apply `domain-modeling`, and grill it into shape a round of questions at a time, sharpening domain terms and updating the existing glossary (`GLOSSARY.md`, or the legacy `CONTEXT.md`) and ADRs inline as decisions land. If either skill is not already loaded and the harness exposes skill files, load and follow its `SKILL.md` first.
 
 5. **Apply the outcome:**
+   If the outcome relies on decisions from grilling, require completed grilling and the user's shared-understanding confirmation before applying it. When grilling is pending, blocked, or conditional, report what remains unsettled and preserve any accepted conditions in the notes. Keep any brief or readiness decision that depends on settling those decisions pending.
    - `ready-for-agent`: on a standalone-capable tracker, post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)). On a parent-only tracker, post no agent brief; follow the authority rules below.
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info`: post triage notes (template below).
