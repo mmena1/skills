@@ -27,7 +27,7 @@ Prompt each sub-agent with a separate technical brief (file paths, coupling deta
 - Agent 3: "Optimise for the most common caller: make the default case trivial."
 - Agent 4 (if applicable): "Design around ports & adapters for cross-seam dependencies."
 
-Include both [SKILL.md](SKILL.md) vocabulary and the project's domain glossary vocabulary in the brief so each sub-agent names things consistently. Use the legacy `CONTEXT.md` in place of an absent `GLOSSARY.md` only when its contents and use clearly establish a glossary that does not also serve as instructions.
+Include both [SKILL.md](SKILL.md) vocabulary and the project's domain glossary vocabulary in the brief so each sub-agent names things consistently. When `GLOSSARY.md` is absent, use the legacy `CONTEXT.md` only if it clearly serves solely as a glossary. Check its contents, configured domain references (including `docs/agents/domain.md` when present), and relevant incoming links and symlinks, including where `AGENTS.md` or `CLAUDE.md` symlinks resolve.
 
 Make each brief self-contained: state the design objective, scope, settled decisions, constraints, required outputs below, and accessible pointers for code, ADRs, and dependency details. Instruct each worker to apply `codebase-design` and supply its contract or an accessible pointer. Return the design as a final response to this coordinator. Same-task clarifications use only that worker's brief and evidence; keep other alternatives and unrelated coordinator history out of them.
 
