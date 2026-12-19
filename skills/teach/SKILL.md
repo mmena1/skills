@@ -108,6 +108,14 @@ Knowledge should first be gathered from trusted resources. Use `RESOURCES.md` to
 
 For acquiring knowledge, difficulty is the enemy. It eats working memory you need for understanding.
 
+### Verify external sources
+
+Before citing or recommending an external source in a lesson, a reference document, or `RESOURCES.md`, inspect retrieved content. Confirm which source it is and that it supports the specific claim or recommended use. Even a trusted publisher's page can be unrelated.
+
+You can reuse accessible content from an earlier session when you can identify its origin and it still supports the claim. A remembered citation, URL, or resource annotation alone is insufficient. For time-sensitive or changeable information, recheck the source or limit the claim to the date or version the evidence covers.
+
+Check the exact destination you give the reader, including any deep path or fragment. If a link is dead, a section is missing, or you lack inspectable evidence for blocked or paywalled material, say what you could not verify. Leave unverified links out of citations and recommendations. Where practical, find a replacement and verify its destination and support the same way. Qualify or omit any unsupported claim.
+
 ## Skills
 
 If knowledge is all about acquisition, skills are about durability and flexibility. Make the knowledge stick.
