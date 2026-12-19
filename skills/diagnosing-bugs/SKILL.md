@@ -7,7 +7,7 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-When exploring the codebase, read `GLOSSARY.md` (if it exists; otherwise the legacy `CONTEXT.md`) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
+When exploring the codebase, read `GLOSSARY.md` to get a clear mental model of the relevant modules, and check ADRs in the area you're touching. Use the legacy `CONTEXT.md` when `GLOSSARY.md` is absent only if its contents and use clearly establish a glossary that does not also serve as instructions.
 
 ## Redact
 

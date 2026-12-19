@@ -39,7 +39,13 @@ If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The m
 
 Create files lazily: only when you have something to write. If no `docs/adr/` exists, create it when the first ADR is needed.
 
-Write to whichever glossary already exists, and never create a second one. A repository that has not migrated may hold the legacy `CONTEXT.md` or `CONTEXT-MAP.md`: keep writing there and suggest `/setup-skills` to migrate it. If both a `GLOSSARY` file and its legacy twin exist, treat `GLOSSARY.md` as authoritative, write only to it, and tell the user about the duplicate. Create `GLOSSARY.md` (or `GLOSSARY-MAP.md`) only when neither name exists, when the first term is resolved.
+### Choose the glossary
+
+Keep the configured layout and write to the existing glossary. When a modern glossary or map and its genuine legacy twin coexist, use the modern file and tell the user about the duplicate.
+
+When the modern file is absent, use a legacy `CONTEXT.md` or `CONTEXT-MAP.md` only if its contents and use establish it as a glossary or map. Check the configured references and relevant links and symlinks, and classify each linked legacy context separately before using it. Skip instruction-only, mixed-purpose, or unclear files even if a domain guide or map links to them. If the intended glossary or map is unclear, ask where domain terms belong before writing.
+
+Keep writing to a genuine legacy glossary in the existing layout and suggest `/setup-skills` to migrate it. Create `GLOSSARY.md` (or `GLOSSARY-MAP.md`) only when there is no glossary for that role, when the first term is resolved.
 
 ## During the session
 
@@ -61,7 +67,7 @@ When the user states how something works, check whether the code agrees. If you 
 
 ### Update GLOSSARY.md inline
 
-When a term is resolved, update the existing glossary right there (`GLOSSARY.md`, or its legacy `CONTEXT.md` name if that is what the repository has). Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
+When a term is resolved, update the glossary chosen above. Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
 
 `GLOSSARY.md` should be totally devoid of implementation details. Do not treat `GLOSSARY.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
 

@@ -14,7 +14,7 @@ Scaffold the per-repository configuration that the engineering skills assume:
 
 - **Issue tracker**: where issues live and how implementation readiness, parent lookup, claiming, resolution, reconciliation, and frontier promotion work (GitHub by default; local markdown is also supported out of the box)
 - **Triage labels**: the strings used for the five canonical triage roles
-- **Domain docs**: where `GLOSSARY.md` (or the legacy `CONTEXT.md` name) and ADRs live, and the consumer rules for reading them
+- **Domain docs**: where the glossary and ADRs live, and the consumer rules for reading them
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -45,7 +45,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 - `git remote -v`: which repositories do the fetch and push remotes name? Use Git's output in ordinary checkouts and linked worktrees.
 - Supported instruction files at the repository root, especially `AGENTS.md` and `CLAUDE.md`: which already exist, and does one already contain an `## Agent skills` section?
-- Domain configuration in `docs/agents/domain.md`, root `GLOSSARY.md` and `GLOSSARY-MAP.md` or their legacy `CONTEXT` equivalents, and the per-context glossaries linked from a map. Read ADRs at their configured locations or under `docs/adr/` and `src/*/docs/adr/`.
+- Domain configuration in `docs/agents/domain.md`, root `GLOSSARY.md` and `GLOSSARY-MAP.md`, possible legacy `CONTEXT.md` and `CONTEXT-MAP.md`, and the files a map identifies as per-context glossaries. Classify legacy candidates as described in Section C. Read ADRs at their configured locations or under `docs/adr/` and `src/*/docs/adr/`.
 - Representative domain models and workflows. Look for concepts with different meanings, lifecycles, or business rules in different parts of the repo, and for shared meanings and rules across workflows. Assess these signals independently of programming language, package manager, package boundaries and counts, and deployment topology. Record what supports one domain language or distinct bounded contexts, and where the evidence is inconclusive, for Section C.
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
@@ -104,12 +104,13 @@ For a new layout:
 
 Use existing ADR locations for either layout. For a new ADR location, follow the domain template.
 
-**Glossary migration.** When exploration found a legacy `CONTEXT.md` or `CONTEXT-MAP.md`, offer a content-preserving rename to the matching `GLOSSARY` name, and wait for confirmation before touching anything. Do not create a parallel glossary, and do not use symlinks.
+**Glossary migration.** Classify each legacy candidate before offering a rename. Read its contents for domain vocabulary and definitions, or for a map of bounded contexts and their glossaries. Check its purpose against the configured domain-doc references and relevant incoming links and symlinks. In particular, resolve existing supported instruction files to check whether they use the candidate as their target. A name or link from the domain guide is evidence to check against the contents and actual use.
 
-- Rename each legacy file in place with `git mv` (or a plain rename outside Git), keeping its content unchanged. For a `CONTEXT-MAP.md`, rename every per-context `CONTEXT.md` file it points to as well, then update only the file links inside the map so they name the renamed files.
-- If a `GLOSSARY` file already exists beside its legacy twin, do not merge or overwrite either. Show both, report the duplicate, and let the user decide.
-- Update every reference in the files this skill wrote (the `## Agent skills` block and `docs/agents/domain.md`) to the new names, leaving the rest of those files unchanged. Report other references to the legacy names that this skill did not write, such as prose in other docs, without editing them.
-- If the user declines, change nothing. The skills still read the legacy files.
+- Keep instruction-only and mixed-purpose files at their current paths, including their instruction symlinks. If evidence is missing or conflicting, report the path and the reason and ask the user to clarify before proposing any affected rename or reference edit. A map migration includes checking each linked context document independently. Hold the affected map and context renames and reference edits if an entry is ambiguous, serves as instructions, or cannot be resolved.
+- Offer an in-place rename only for confirmed glossary material with a free destination. If a `GLOSSARY` file already exists beside its genuine legacy twin, show both, report the duplicate, and let the user decide. Preserve both files. Check destinations for the map and each linked context to be renamed, and hold the affected map migration when any destination is occupied.
+- List the exact renames and affected references before asking for explicit confirmation. The rename may include confirmed legacy map entries. Update only affected path references in the map and references known to have been written by setup in the `## Agent skills` block of the selected instruction file or in `docs/agents/domain.md`. Before proposing a migration that would update the selected block through a symlink, establish and show its target and the exact reference edit as described in step 4. If either is unclear, ask before proposing the affected migration. Report all other relevant references, including those of uncertain authorship, and leave them in place.
+- After confirmation, check that the source paths, references, and destination availability still match the approved plan. Use `git mv` (or a plain rename outside Git) to rename the confirmed files in place and preserve their contents except for the listed map path edits. Apply only the confirmed reference edits to the listed files. If the plan changed or would write to a path outside the approved scope, ask before proceeding.
+- If the user declines, leave filenames, contents, references, and symlinks as they are. Genuine legacy glossaries remain usable through the fallback. Migration never creates glossary compatibility symlinks.
 
 ### 3. Confirm and edit
 
@@ -117,7 +118,7 @@ Show the user a draft of:
 
 - The `## Agent skills` block to add to the selected existing instruction file, or to `AGENTS.md` when none exists (see step 4 for selection rules)
 - The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
-- Any glossary migration renames and reference updates, as a list of old and new paths
+- Any glossary migration renames and reference updates, as a separate list of old and new paths for explicit confirmation under Section C
 
 Let them edit before writing.
 
@@ -139,6 +140,8 @@ Do not create or prefer `CLAUDE.md` merely because of historical harness behavio
 In tracker migration mode, edit only `docs/agents/issue-tracker.md`. Limit the confirmed diff to GitHub destination and publication safeguards when applicable, missing implementation-workflow capabilities, legacy spec terminology, and stale standalone authority wording. The stale authority changes cover the retired standalone record's authority and `/reconcile` wording, an incomplete Agent Brief rule, an undeclared mode, or the losing side of an ambiguous one. Preserve every existing tracker customization and unrelated line. Leave the instruction file, domain configuration, and triage labels unchanged unless the user separately asks to reconfigure them. A confirmed glossary migration (Section C) is such a request, limited to the renames and name updates it lists.
 
 If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
+
+If the selected instruction file is a symlink, resolve its target before drafting the edit. Show the target path, any other supported instruction files that share it, and the exact scope of the edit. Apply only the edit authorized for that target. Recheck that the link still resolves to the approved target, then edit the target in place, preserving its path, other contents, and all existing instruction links. If the target cannot be resolved to a regular file or the authorization for that path or edit is unclear, leave it untouched and ask. Approval of a glossary migration covers only its listed renames and reference edits. Get separate authorization for any other change to the `## Agent skills` block.
 
 The block:
 
@@ -191,6 +194,8 @@ If any capability is still missing, report the setup or migration as incomplete 
 When the file was already up to date and no edit was made, the exploration check is this validation.
 
 For GitHub, validation also requires the successful read from the preflight and an on-disk tracker guide with the matching canonical destination and publication safeguards. Report a missing or conflicting destination or safeguards as incomplete.
+
+After a glossary migration, verify the approved paths and reference edits and that the renamed documents have no other content changes. After editing a symlinked instruction file, verify that its instruction links still resolve to the same target and that only the approved lines changed.
 
 ### 6. Done
 
