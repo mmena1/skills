@@ -65,9 +65,9 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
 
 ### 3. Grilling loop
 
-Once the user picks a candidate, apply `grilling` to walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive. If it is not already loaded and the harness exposes skill files, load and follow its `SKILL.md` first.
+Once the user picks a candidate, apply both `grilling` and `domain-modeling` before asking the first architecture question or making a recommendation in the grilling loop. If either skill is not already loaded and the harness exposes skill files, load and follow its current `SKILL.md` first. Let both contracts govern the first round and each later round: use `grilling` to walk the decision tree through constraints, dependencies, the shape of the deepened module, what sits behind the seam, and what tests survive, and use `domain-modeling` to guide domain language and decisions from the outset.
 
-Side effects happen inline as decisions crystallize; apply `domain-modeling` to keep the domain model current as you go. If it is not already loaded and the harness exposes skill files, load and follow its `SKILL.md` first:
+Side effects happen inline as decisions crystallize; keep applying `domain-modeling` to maintain the domain model as you go:
 
 - **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to the project's existing glossary (`GLOSSARY.md`, or its legacy `CONTEXT.md` name). Create `GLOSSARY.md` lazily only if neither exists.
 - **Sharpening a fuzzy term during the conversation?** Update the existing glossary right there.
