@@ -1,4 +1,4 @@
-"""The implementation-review citation model: revision-aware source anchors and commit attribution.
+"""The implementation-review model: revision-aware citations and report aggregation.
 
 Models the coordinator's documented verification over a real Git repository: anchors are
 checked against the side they name, and a claim about one commit against that commit's own
@@ -141,6 +141,10 @@ def attribution_verdict(repo: Path, claim: dict, *, commits: list[str]) -> str:
 def review_outcome(axes: dict) -> dict:
     """Aggregate per-axis verdicts after at most one correction per failed finding or attribution.
 
+    Include every applicable axis, with an empty report when none arrived. Pass any
+    explicit admission of incompleteness identified by the coordinator as
+    `explicit_incomplete_reason`. It overrides a positive final declaration.
+    A report needs a positive final declaration before its axis can complete.
     A finding that points at code needs at least one anchor, and every anchor it carries
     must verify. One still failing after its correction leaves its axis, and the review,
     incomplete while the other axis keeps its results. An attribution still unsupported
@@ -148,6 +152,18 @@ def review_outcome(axes: dict) -> dict:
     """
     result: dict = {"axes": {}}
     for name, axis in axes.items():
+        lines = (axis.get("report") or "").rstrip().splitlines()
+        reported_incomplete = axis.get("explicit_incomplete_reason") or next(
+            (line for line in lines if line.startswith("Review incomplete:")), None,
+        )
+        if not lines:
+            completion_problem = "no report"
+        elif reported_incomplete is not None:
+            completion_problem = reported_incomplete
+        elif lines[-1] != "Review complete":
+            completion_problem = "no valid final completion declaration"
+        else:
+            completion_problem = None
         unverified = [
             index for index, finding in enumerate(axis["findings"])
             if ((finding["code"] and not finding["anchors"]) or any(verdict != "verified" for verdict in finding["anchors"]))
@@ -158,7 +174,11 @@ def review_outcome(axes: dict) -> dict:
             if verdict != "supported" and axis["attribution_corrections"].get(index) != "supported"
         ]
         result["axes"][name] = {
-            "status": "incomplete" if unverified else "complete", "unverified": unverified, "undecided": undecided,
+            "status": "incomplete" if completion_problem or unverified else "complete",
+            "completion_problem": completion_problem,
+            "findings": axis["findings"],
+            "unverified": unverified,
+            "undecided": undecided,
         }
     complete = all(entry["status"] == "complete" for entry in result["axes"].values())
     result["overall"] = "complete" if complete else "incomplete"

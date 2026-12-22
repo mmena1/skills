@@ -61,8 +61,7 @@ def validate_implementation_review_routing_contract() -> None:
         "When no applicable standards documents were found, say so explicitly",
         "The Standards report is always applicable",
         "mark the Spec axis as skipped with \"no spec available,\"",
-        "Wait until every applicable sub-agent returns a report before aggregating",
-        "mark the overall review **incomplete**",
+        "Wait for every applicable sub-agent to finish before aggregating",
         "Never present an incomplete review as a completed aggregate",
     ):
         if required not in implementation_review:
@@ -75,9 +74,29 @@ def validate_implementation_review_routing_contract() -> None:
             fail(f"{axis} reviewer brief must not impose a report-length cap")
         if "Report concisely but completely" not in brief or "do not omit findings or evidence to meet a report-length limit" not in brief:
             fail(f"{axis} reviewer brief must request concise, complete findings without length-based omissions")
-    incomplete_report_contract = implementation_review.partition("If an applicable sub-agent fails")[2].partition("End a complete report")[0]
-    if "explicitly says its report or review is incomplete" not in incomplete_report_contract or "include and preserve any report that did arrive" not in incomplete_report_contract:
-        fail("implementation-review must preserve completed reports and mark explicit partial reports incomplete")
+        if "The shared report completion instruction above." not in brief:
+            fail(f"{axis} reviewer brief must carry the shared report completion instruction")
+    completion_instruction = implementation_review.partition("Paste this **report completion instruction** in both prompts:")[2]
+    completion_instruction = completion_instruction.partition("**Standards sub-agent prompt**")[0]
+    for required in (
+        "After the findings, end your report with `Review complete` on its own line only if you covered the full applicable review scope",
+        "included every applicable finding and its required evidence",
+        "If you cannot finish the review or return the full report, include the findings and evidence you established",
+        "end with `Review incomplete: <reason>` and explain what prevented completion",
+    ):
+        if required not in completion_instruction:
+            fail(f"implementation-review shared completion instruction is missing {required!r}")
+    aggregation = implementation_review.partition("### 5. Aggregate")[2].partition("## Why two axes")[0]
+    for required in (
+        "Require a valid `Review complete` declaration on the last nonblank line of every applicable report",
+        "An explicit statement that the report or review is incomplete overrides the declaration",
+        "identify the affected axis and why, and mark that axis and the overall review **incomplete**",
+        "Never infer completeness from a report's length, the absence of findings, or its presentation",
+        "Keep the established findings and evidence from any partial report and the other axis's report",
+        "applying the anchor and attribution rules above",
+    ):
+        if required not in aggregation:
+            fail(f"implementation-review aggregation completion contract is missing {required!r}")
 
     review_step = implement.partition("## 5. Commit, review, and converge")[2].partition("## 6.")[0]
     native_compose = review_step.find("Compose the `implementation-review` skill natively")
