@@ -23,7 +23,11 @@ Format a round like so:
 ➡️ <your recommended answer>
 ```
 
-At the start of the next round, explain any new evidence that materially invalidated a sent question. Identify the question by its original number and round, explicitly withdraw or reopen it, and treat affected answers as provisional. Carry forward unaffected answers. Recompute the frontier using the answers that are still settled and the new evidence. Defer follow-up questions until both their decision and factual prerequisites are settled.
+After the user finishes the active round, handle any new evidence that materially invalidates a sent question before sending another round or declaring the session complete. Explain the evidence, identify the question by its original number and round, explicitly withdraw or reopen it, and treat affected answers as provisional.
+
+If an affected answer was already recorded in an ADR, glossary, or other durable record, identify the affected record to the user and reconcile it under the caller's existing persistence contract so it reflects that the answer is provisional. Preserve the historical rationale and any prior approval. Record a replacement as settled only after the user approves it.
+
+Carry forward unaffected answers and records. Recompute the frontier using the answers that are still settled and the new evidence. Defer follow-up questions until both their decision and factual prerequisites are settled.
 
 Finding _facts_ is your job, never the user's. When a question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it. Hold questions affected by an unsettled fact and ask the rest of the ready frontier together. Unrelated fact-finding can continue while the user answers. The _decisions_ are the user's: put each to them and wait.
 
