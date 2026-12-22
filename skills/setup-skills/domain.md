@@ -8,7 +8,7 @@ How the engineering skills should consume this repo's domain documentation when 
 - **`GLOSSARY-MAP.md`** at the repo root if it exists: it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
 - **`docs/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
 
-Prefer these names. A repository that has not migrated may still hold the legacy `CONTEXT.md` and `CONTEXT-MAP.md` (same content, same roles): read those when the `GLOSSARY` files are absent. Do not keep both; `/setup-skills` offers a content-preserving rename.
+Prefer the modern names and follow the repository's configured layout. When the corresponding `GLOSSARY` file is absent, use a legacy `CONTEXT.md` or `CONTEXT-MAP.md` only if its contents and use establish it as a glossary or map. Check configured references and relevant links and symlinks, and classify each linked legacy context separately. Skip instruction-only, mixed-purpose, or unclear files as glossary sources, even if the domain guide links to them. `/setup-skills` can offer a content-preserving rename for genuine legacy domain docs.
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
 

@@ -56,7 +56,6 @@ The skill infers which structure applies:
 
 - If `GLOSSARY-MAP.md` exists, read it to find contexts
 - If only a root `GLOSSARY.md` exists, single context
-- If neither exists, create a root `GLOSSARY.md` lazily when the first term is resolved
-- A repository that has not migrated may hold the legacy `CONTEXT-MAP.md` or `CONTEXT.md`. Treat them the same way, write to them instead of creating a `GLOSSARY` file, and never create a second glossary alongside them
+- If neither modern file exists, use the [glossary selection rules](./SKILL.md#choose-the-glossary) for a configured layout and legacy files before creating a glossary
 
 When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.

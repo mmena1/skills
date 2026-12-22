@@ -24,7 +24,7 @@ This command is _informed_ by the project's domain model and built on a shared d
 - If the user named a direction (a module, a subsystem, a pain point), take it, and skip the inference below.
 - Otherwise, walk back a good stretch of the commit history (`git log --oneline`) to find the codebase's hot spots, the files and areas that keep coming up, and let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
 
-Read the project's domain glossary (`GLOSSARY.md`, or the legacy `CONTEXT.md` when it is absent) and any ADRs in the area you're touching first. Also read any active governing design or issue artifacts that project instructions identify or that the user supplies as an exact repository-relative path. Treat them as supplemental decision context alongside ADRs, and note their paths for the review handoff.
+Read the project's domain glossary (`GLOSSARY.md`) and any ADRs in the area you're touching first. When `GLOSSARY.md` is absent, use the legacy `CONTEXT.md` only if it clearly serves solely as a glossary. Check its contents, configured domain references (including `docs/agents/domain.md` when present), and relevant incoming links and symlinks, including where `AGENTS.md` or `CLAUDE.md` symlinks resolve. Also read any active governing design or issue artifacts that project instructions identify or that the user supplies as an exact repository-relative path. Treat them as supplemental decision context alongside ADRs, and note their paths for the review handoff.
 
 Delegate an exploration pass in a fresh conversation context without inherited coordinator history, instructing the delegate to apply the current `codebase-design` contract. Explicitly set `fork_turns: none` when the active dispatch tool exposes it; otherwise use a documented non-fork worker mechanism. Distinguish tool-exposed controls, documented behavior, and unknown capability; do not invent parameters or treat an instruction to ignore history as isolation. Fresh context retains governing instructions and permissions and does not isolate the filesystem. If fresh delegation is unavailable or unknown, perform the exploration in this session as a separate pass, applying the same contract and identifying the lack of context isolation.
 
@@ -69,7 +69,7 @@ Once the user picks a candidate, apply both `grilling` and `domain-modeling` bef
 
 Side effects happen inline as decisions crystallize; keep applying `domain-modeling` to maintain the domain model as you go:
 
-- **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to the project's existing glossary (`GLOSSARY.md`, or its legacy `CONTEXT.md` name). Create `GLOSSARY.md` lazily only if neither exists.
+- **Naming a deepened module after a concept not in the glossary?** Add the term using the glossary selection and lazy creation rules in `domain-modeling`.
 - **Sharpening a fuzzy term during the conversation?** Update the existing glossary right there.
 - **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
 - **User accepts a candidate with a load-bearing commitment?** Persist the accepted decision and the rejected tradeoffs that shaped it:
@@ -92,7 +92,7 @@ Interface depth does not require one implementation class, file, or function. In
 End the final output with a **Review handoff** section for a later implementation review. List the exact repository-relative paths that hold supplemental decision context:
 
 - ADRs written or relied on
-- glossary changes (`GLOSSARY.md`, or the legacy `CONTEXT.md`)
+- glossary changes
 - artifacts supplied through project instructions or by the user
 
 If none exist, state explicitly that no supplemental decision context exists.
