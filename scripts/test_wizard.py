@@ -10,7 +10,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARY = (ROOT / "skills/wizard/template.sh").read_text().split(
+LIBRARY = (ROOT / "skills/wizard/template.sh").read_text(encoding="utf-8").split(
     "# STAGES: author this section.", 1
 )[0]
 
@@ -22,11 +22,19 @@ class WizardTests(unittest.TestCase):
         self.directory = Path(self.temp.name)
 
     def run_wizard(self, stages, *, input="", env=None, stdout=subprocess.PIPE):
-        return subprocess.run(
-            [shutil.which("bash"), "-c", LIBRARY + "\n" + stages],
-            cwd=self.directory, input=input, text=True, stdout=stdout, stderr=subprocess.PIPE,
+        # Git Bash can truncate a long -c argument on Windows. Keep stdin for prompts.
+        script = self.directory / "wizard-test.sh"
+        script.write_text(LIBRARY + "\n" + stages, encoding="utf-8", newline="\n")
+        # Send exact input bytes. Text mode on Windows turns LF into CRLF.
+        result = subprocess.run(
+            [shutil.which("bash"), script.name],
+            cwd=self.directory, input=input.encode("utf-8"), stdout=stdout, stderr=subprocess.PIPE,
             env={**os.environ, "ENV_FILE": ".env", **(env or {})}, timeout=10,
         )
+        if result.stdout is not None:
+            result.stdout = result.stdout.decode("utf-8")
+        result.stderr = result.stderr.decode("utf-8")
+        return result
 
     def run_wizard_on_terminal(self, stages, *, input="", env=None):
         master, slave = os.openpty()
@@ -192,7 +200,7 @@ ask TOKEN "Token:"
 ''', input="\n\n"))
 
     def test_legacy_default_keeps_literal_surrounding_single_quotes(self):
-        (self.directory / ".env").write_text("TOKEN='literal single quotes'\n")
+        (self.directory / ".env").write_text("TOKEN='literal single quotes'\n", newline="\n")
         self.assert_success(self.run_wizard('''
 ask TOKEN 'Keep token:'
 [[ "$TOKEN" == "'literal single quotes'" ]]

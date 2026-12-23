@@ -27,7 +27,7 @@ def commit_all(repo: Path, message: str) -> str:
 
 def write_lines(path: Path, lines: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+    path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8", newline="\n")
 
 
 def build_history(repo: Path) -> dict[str, str]:

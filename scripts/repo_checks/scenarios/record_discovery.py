@@ -183,7 +183,7 @@ def validate_source_selection(module, base: Path) -> None:
         ("2026-10-20T12:00:00Z", "2026-10-20T12:00:00.000000Z"),
         ("2026-10-20T12:00:00.5Z", "2026-10-20T06:00:00.50-06:00"),
     ):
-        tie = base / f"tie-{left[-3:]}-{right[-8:]}"
+        tie = base / f"tie-{left[-3:]}-{right[-8:]}".replace(":", "-")
         write_identity(tie, identity("t-old", "2026-10-19T00:00:00Z"))
         write_identity(tie, identity("t-b", right))
         write_identity(tie, identity("t-a", left, completeness="incomplete"))
