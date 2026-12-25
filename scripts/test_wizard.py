@@ -191,6 +191,49 @@ ask TOKEN "Token:"
 [[ "$TOKEN" == '$(touch executed) legacy' && ! -e executed ]]
 ''', input="\n\n"))
 
+    def test_malformed_marked_default_retries_and_round_trips_replacement(self):
+        saved_secret = "private-saved-secret"
+        for helper in ("ask", "ask_secret"):
+            with self.subTest(helper=helper):
+                path = self.directory / ".env"
+                original = f"TOKEN='{saved_secret} # wizard: quoted\n"
+                path.write_text(original)
+                result = self.run_wizard(f'''
+{helper} TOKEN "Token:"
+write_env TOKEN "$TOKEN"
+unset TOKEN
+{helper} TOKEN "Keep token:"
+[[ "$TOKEN" == replacement ]]
+''', input="\nreplacement\n\n")
+                self.assert_success(result)
+                self.assertIn("malformed", result.stdout.lower())
+                self.assertNotIn(saved_secret, result.stdout)
+                self.assertIn("replacement", path.read_text())
+
+    def test_malformed_marked_default_fails_closed_on_eof(self):
+        for helper in ("ask", "ask_secret"):
+            with self.subTest(helper=helper):
+                path = self.directory / ".env"
+                original = "TOKEN='private-saved-secret # wizard: quoted\n"
+                path.write_text(original)
+                result = self.run_wizard(f'''
+{helper} TOKEN "Token:"
+printf 'FLOW_CONTINUED'
+''')
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("FLOW_CONTINUED", result.stdout)
+                self.assertEqual(path.read_text(), original)
+
+    def test_valid_empty_marked_value_and_unmarked_legacy_value_keep_behavior(self):
+        self.assert_success(self.run_wizard('''
+write_env TOKEN ""
+ask TOKEN "Empty token:"
+[[ -z "$TOKEN" ]]
+printf '%s\\n' 'TOKEN=damaged # wizard: quoted-ish' > "$ENV_FILE"
+ask TOKEN "Legacy token:"
+[[ "$TOKEN" == 'damaged # wizard: quoted-ish' ]]
+''', input="\n\n"))
+
     def test_legacy_default_keeps_literal_surrounding_single_quotes(self):
         (self.directory / ".env").write_text("TOKEN='literal single quotes'\n")
         self.assert_success(self.run_wizard('''

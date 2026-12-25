@@ -103,7 +103,7 @@ _existing() {
   # Decode marked output only; legacy entries remain literal. Never evaluate them.
   if [[ "$value" == *"$marker" ]]; then
     value="${value%"$marker"}"
-    [[ "$value" == \'*\' ]] || return 1
+    [[ "$value" == \'*\' ]] || return 2
     value="${value:1:${#value}-2}"
     value="${value//"$escaped_quote"/\'}"
   fi
@@ -113,32 +113,55 @@ _existing() {
 # ask KEY "Prompt" reads a value into $KEY. Offers the existing .env value as
 # a default on re-runs (Enter keeps it). Visible input (non-secret).
 ask() {
-  local key="$1" prompt="$2" current input
-  current=$(_existing "$key" || true)
-  if [[ -n "$current" ]]; then
-    printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
-  else
-    printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
-  fi
-  IFS= read -r input || [[ -n "$input" ]] || return 1
-  [[ -z "$input" && -n "$current" ]] && input="$current"
+  local key="$1" prompt="$2" current input existing_status
+  if current=$(_existing "$key"); then existing_status=0
+  else existing_status=$?; fi
+  while :; do
+    if (( existing_status == 2 )); then
+      printf '  %s%s%s [saved value malformed; enter a replacement] ' "$BOLD" "$prompt" "$RESET"
+      IFS= read -r input || [[ -n "$input" ]] || return 1
+      [[ -n "$input" ]] && break
+      continue
+    fi
+    if [[ -n "$current" ]]; then
+      printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
+    else
+      printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
+    fi
+    IFS= read -r input || [[ -n "$input" ]] || return 1
+    [[ -z "$input" && -n "$current" ]] && input="$current"
+    break
+  done
   printf -v "$key" '%s' "$input"
 }
 
 # ask_secret KEY "Prompt" is like ask, but input is hidden.
 ask_secret() {
-  local key="$1" prompt="$2" current input
-  current=$(_existing "$key" || true)
-  if [[ -n "$current" ]]; then
-    printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
-  else
-    printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
-  fi
-  local read_status=0
-  IFS= read -rs input || read_status=$?
-  printf '\n'
-  (( read_status == 0 )) || [[ -n "$input" ]] || return 1
-  [[ -z "$input" && -n "$current" ]] && input="$current"
+  local key="$1" prompt="$2" current input existing_status read_status
+  if current=$(_existing "$key"); then existing_status=0
+  else existing_status=$?; fi
+  while :; do
+    if (( existing_status == 2 )); then
+      printf '  %s%s%s [saved value malformed; enter a replacement] ' "$BOLD" "$prompt" "$RESET"
+      read_status=0
+      IFS= read -rs input || read_status=$?
+      printf '\n'
+      (( read_status == 0 )) || [[ -n "$input" ]] || return 1
+      [[ -n "$input" ]] && break
+      continue
+    fi
+    if [[ -n "$current" ]]; then
+      printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
+    else
+      printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
+    fi
+    read_status=0
+    IFS= read -rs input || read_status=$?
+    printf '\n'
+    (( read_status == 0 )) || [[ -n "$input" ]] || return 1
+    [[ -z "$input" && -n "$current" ]] && input="$current"
+    break
+  done
   printf -v "$key" '%s' "$input"
 }
 
