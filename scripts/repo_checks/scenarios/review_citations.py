@@ -209,9 +209,13 @@ def validate_review_citations() -> None:
     def finding(*anchors: str, code: bool = True) -> dict:
         return {"code": code, "anchors": list(anchors)}
 
-    def axis(*findings: dict, corrections=None, attributions=(), attribution_corrections=None) -> dict:
+    def axis(
+        *findings: dict, report="Review complete", corrections=None, attributions=(), attribution_corrections=None,
+        explicit_incomplete_reason=None,
+    ) -> dict:
         return {"findings": list(findings), "corrections": corrections or {}, "attributions": list(attributions),
-                "attribution_corrections": attribution_corrections or {}}
+                "attribution_corrections": attribution_corrections or {}, "report": report,
+                "explicit_incomplete_reason": explicit_incomplete_reason}
 
     verified = finding("verified")
     outcomes = {
@@ -220,8 +224,12 @@ def validate_review_citations() -> None:
             ("complete", {"Standards": "complete", "Spec": "complete"}),
         ),
         "a genuinely clean report with no findings": (
-            {"Standards": axis(), "Spec": axis()},
+            {"Standards": axis(report="No findings.\n\nReview complete\n"), "Spec": axis()},
             ("complete", {"Standards": "complete", "Spec": "complete"}),
+        ),
+        "a valid Standards report when Spec is skipped": (
+            {"Standards": axis(verified)},
+            ("complete", {"Standards": "complete"}),
         ),
         "a finding with no code to point at, such as a missing requirement": (
             {"Standards": axis(verified), "Spec": axis(finding(code=False))},
@@ -260,8 +268,40 @@ def validate_review_citations() -> None:
         result = review_outcome(axes)
         if result["overall"] != overall or {name: entry["status"] for name, entry in result["axes"].items()} != statuses:
             fail(f"implementation-review aggregation: {label} gave {result}")
-    preserved = review_outcome({"Standards": axis(verified), "Spec": axis(verified, finding(), finding("out-of-range"))})["axes"]
-    if preserved["Spec"]["unverified"] != [1, 2] or preserved["Standards"]["unverified"]:
+
+    absent_declaration = "no valid final completion declaration"
+    reason = "Review incomplete: could not check the last hunk."
+    prose_reason = "This review is incomplete because I could not inspect the last hunk."
+    partial = "Blocking: unexpected behavior at the verified source anchor."
+    incomplete_reports = (
+        (None, "no report", [], None),
+        ("\n", "no report", [], None),
+        ("No findings.", absent_declaration, [], None),
+        ("Review complete.\n", absent_declaration, [], None),
+        (f"Review complete\n{partial}", absent_declaration, [verified], None),
+        (partial, absent_declaration, [verified], None),
+        (f"{partial}\n{reason}", reason, [verified, finding("out-of-range")], None),
+        (f"{reason}\nReview complete", reason, [], None),
+        (f"{partial}\n{prose_reason}\nReview complete", prose_reason, [verified], prose_reason),
+    )
+    for report, expected_problem, findings, explicit_incomplete_reason in incomplete_reports:
+        result = review_outcome({
+            "Standards": axis(verified),
+            "Spec": axis(*findings, report=report, explicit_incomplete_reason=explicit_incomplete_reason),
+        })
+        standards, spec = result["axes"]["Standards"], result["axes"]["Spec"]
+        if result["overall"] != "incomplete" or (standards["status"], spec["status"]) != ("complete", "incomplete"):
+            fail(f"implementation-review accepted a report without valid completion: {report!r}")
+        if spec["completion_problem"] != expected_problem:
+            fail(f"implementation-review did not report why the Spec axis was incomplete: {spec}")
+        if standards["findings"] != [verified] or spec["findings"] != findings:
+            fail(f"implementation-review dropped established findings: {result}")
+
+    preserved = review_outcome({
+        "Standards": axis(verified),
+        "Spec": axis(verified, finding(), finding("out-of-range"), report=f"{partial}\n{reason}", attributions=["unsupported"]),
+    })["axes"]
+    if preserved["Spec"]["unverified"] != [1, 2] or preserved["Spec"]["undecided"] != [0] or preserved["Standards"]["unverified"]:
         fail("an incomplete axis must list its unverified findings and keep the other axis's results")
     undecided = review_outcome({
         "Standards": axis(verified),

@@ -111,25 +111,31 @@ Both prompts carry these **anchor rules**, pasted in full:
 - Cite standards documents and originating sources by path or name and a quotation, not by line number.
 - The diff is the cumulative `<fixed-point>...HEAD` change, so attribute a finding to it rather than to a commit. Claim that a particular commit added, removed, or tested something only when you name that commit, the path, and the quoted changed line; the coordinator checks the claim against that commit's own patch. Commit-list order or proximity is not evidence.
 
+Paste this **report completion instruction** in both prompts:
+
+> After the findings, end your report with `Review complete` on its own line only if you covered the full applicable review scope and included every applicable finding and its required evidence. If you cannot finish the review or return the full report, include the findings and evidence you established, then end with `Review incomplete: <reason>` and explain what prevented completion.
+
 **Standards sub-agent prompt** should include:
 
 - The full diff output and commit list.
 - The anchor context from step 1 and the anchor rules above.
 - The applicable standards-source paths and their contents from step 3, **plus the smell baseline from step 3** pasted in full. The sub-agent has no other access to them. When no applicable standards documents were found, say so explicitly.
-- The brief: "Report, per file or hunk where relevant: (a) every place the diff violates a documented standard, citing the standard file and rule; and (b) any baseline smell, naming it and quoting the hunk. Label documented-standard violations Blocking. Label baseline smells Advisory unless they also demonstrate a documented or correctness violation. A documented repo standard overrides the baseline. Skip anything tooling enforces. Anchor every finding that points at code under the anchor rules. Do not run git commands; use the provided diff output. Under 400 words."
+- The shared report completion instruction above.
+- The brief: "Report concisely but completely, per file or hunk where relevant: (a) every place the diff violates a documented standard, citing the standard file and rule; and (b) any baseline smell, naming it and quoting the hunk. Include every applicable finding and the evidence required to verify it; do not omit findings or evidence to meet a report-length limit. Label documented-standard violations Blocking. Label baseline smells Advisory unless they also demonstrate a documented or correctness violation. A documented repo standard overrides the baseline. Skip anything tooling enforces. Anchor every finding that points at code under the anchor rules. Do not run git commands; use the provided diff output."
 
 **Spec sub-agent prompt** should include:
 
 - The full diff output and commit list.
 - The anchor context from step 1 and the anchor rules above.
 - The path or fetched contents of every source in the source bundle, with each source's role stated.
-- The brief: "Report Blocking findings for: (a) requirements that are missing or partial; (b) behavior that was not requested; (c) requirements whose implementation appears incorrect; and (d) contradictions between ticket scope and approved parent architecture. Quote the controlling source for each finding. Anchor every finding that points at code under the anchor rules. Do not run git commands; use the provided diff output. Under 400 words."
+- The shared report completion instruction above.
+- The brief: "Report concisely but completely all Blocking findings for: (a) requirements that are missing or partial; (b) behavior that was not requested; (c) requirements whose implementation appears incorrect; and (d) contradictions between ticket scope and approved parent architecture. Include every applicable finding and the controlling source quotation and evidence required to verify it; do not omit findings or evidence to meet a report-length limit. Anchor every finding that points at code under the anchor rules. Do not run git commands; use the provided diff output."
 
 The Standards report is always applicable. The Spec report is applicable when an originating source is available. If no originating source is available, skip the Spec sub-agent, mark the Spec axis as skipped with "no spec available," and let the Standards axis complete.
 
 ### 5. Aggregate
 
-Wait until every applicable sub-agent returns a report before aggregating.
+Wait for every applicable sub-agent to finish before aggregating.
 
 Verify every source anchor and commit attribution before aggregating, mechanically and against the pinned SHAs. A finding that points at code must carry at least one anchor; one without an anchor is a failed anchor. A finding with no code to point at, such as a missing requirement, needs none. Check each anchor at the reviewed head for `(new)` and at the review base for `(old)`, using that side's SHA as `<sha>`:
 
@@ -145,7 +151,7 @@ That correction may continue the same reviewer's task with its own evidence and 
 
 Name the reviewed range as `<fixed-point>...HEAD` with the review base and reviewed head SHAs. Present the reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Light cleaning never changes a finding's anchor, commit attribution, or meaning. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_). When Spec was skipped, retain its heading and state why.
 
-If an applicable sub-agent fails or returns no report, identify which report is missing and why, include any report that did arrive under its axis, and mark the overall review **incomplete**. Never present an incomplete review as a completed aggregate.
+Require a valid `Review complete` declaration on the last nonblank line of every applicable report to complete the review. An explicit statement that the report or review is incomplete overrides the declaration. If an applicable sub-agent fails, returns no report, or returns a report without a valid declaration, identify the affected axis and why, and mark that axis and the overall review **incomplete**. Never infer completeness from a report's length, the absence of findings, or its presentation. Keep the established findings and evidence from any partial report and the other axis's report under their respective headings, applying the anchor and attribution rules above. Never present an incomplete review as a completed aggregate.
 
 End a complete report with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent. For an incomplete review, state that it is incomplete instead of reporting a complete aggregate.
 
