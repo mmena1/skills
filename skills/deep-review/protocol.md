@@ -12,6 +12,10 @@ The operational validation flow is:
 
 ## Entry point
 
+Resolve support files from the **deep-review skill root**, the directory containing the installed deep-review `SKILL.md`. This includes `GLOSSARY.md`, `runtime-acceptance.md`, `harnesses/roles.toml`, reviewer contracts and lenses under `reviewers/`, references under `references/`, and helpers under `scripts/`. When supplying a support file to a role, pass its resolved absolute path. Scouts still receive only their lens slug.
+
+Keep finding paths and manifest source paths relative to the reviewed repository. Use absolute paths for worktrees. Resolve snapshot manifests such as `reviewers/validator-manifest` from the context root.
+
 `/deep-review [target]` runs the full review this protocol defines. `/deep-review follow-up [target] [record=<run ID | path>] [selection]` runs follow-up revalidation as defined in "Follow-up revalidation" below. A leading literal `follow-up` token selects follow-up mode. Every invocation without it is the unchanged full review, and a branch literally named `follow-up` is reviewed through an unambiguous ref such as `refs/heads/follow-up`.
 
 After the `follow-up` token, an argument that is `all`, `published`, a comma-separated list of canonical IDs such as `H2,H5`, or a PR review comment URL is the selection; `record=` names the source record explicitly; any other first argument is the target. A bare comment ID is a selection only after an explicit target, because a bare number before it is a PR number.

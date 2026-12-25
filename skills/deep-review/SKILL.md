@@ -9,7 +9,9 @@ argument-hint: "[follow-up] [PR number | PR URL | branch | commit range] [record
 
 # Deep Review
 
-Read `protocol.md` completely, then execute that protocol with the harness's native subagent mechanism and the installed deep-review agents. `GLOSSARY.md` defines the review vocabulary. Review only committed targets; uncommitted working-tree review is out of scope.
+The **deep-review skill root** is the directory containing this installed `SKILL.md`. Resolve all support paths in this skill and its protocol from that directory, even when the working directory is the repository under review. Repository-relative paths refer to the reviewed repository.
+
+Read `<deep-review-skill-root>/protocol.md` completely, then execute that protocol with the harness's native subagent mechanism and the installed deep-review agents. `GLOSSARY.md` defines the review vocabulary. Review only committed targets; uncommitted working-tree review is out of scope.
 
 `/deep-review [target]` runs the full review. `/deep-review follow-up [target] [selection]` runs follow-up revalidation, which revalidates selected concerns from a preserved earlier review record against a newly pinned head and is not a full PR review. Only a leading literal `follow-up` token selects it; every other invocation is the unchanged full review, and a branch named `follow-up` is reviewed through `refs/heads/follow-up`. `protocol.md` defines both modes and the argument grammar.
 
