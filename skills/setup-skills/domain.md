@@ -48,6 +48,8 @@ If the concept you need isn't in the glossary yet, that's a signal: either you'r
 
 ## Flag ADR conflicts
 
-If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
+Follow replacement links to identify the current governing approved ADR. Treat superseded or abandoned ADRs, and proposals without recorded approval, as historical or proposed context rather than governing decisions. Surface contradictions with the current governing approved ADR, and report when shipped code disagrees with it or approval evidence disagrees about which decision governs. Ask the maintainer to resolve a missing or broken replacement link, an incomplete or conflicting replacement chain, or conflicting approval evidence before treating a replacement as governing.
+
+If your output contradicts the current governing approved ADR, surface it explicitly rather than silently overriding:
 
 > _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
