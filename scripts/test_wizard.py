@@ -196,14 +196,14 @@ ask TOKEN "Token:"
         for helper in ("ask", "ask_secret"):
             with self.subTest(helper=helper):
                 path = self.directory / ".env"
-                original = f"TOKEN='{saved_secret} # wizard: quoted\n"
+                original = f"EXAMPLE={saved_secret} # wizard: quoted\n"
                 path.write_text(original)
                 result = self.run_wizard(f'''
-{helper} TOKEN "Token:"
-write_env TOKEN "$TOKEN"
-unset TOKEN
-{helper} TOKEN "Keep token:"
-[[ "$TOKEN" == replacement ]]
+{helper} EXAMPLE "Example:"
+write_env EXAMPLE "$EXAMPLE"
+unset EXAMPLE
+{helper} EXAMPLE "Keep example:"
+[[ "$EXAMPLE" == replacement ]]
 ''', input="\nreplacement\n\n")
                 self.assert_success(result)
                 self.assertIn("malformed", result.stdout.lower())
@@ -214,10 +214,10 @@ unset TOKEN
         for helper in ("ask", "ask_secret"):
             with self.subTest(helper=helper):
                 path = self.directory / ".env"
-                original = "TOKEN='private-saved-secret # wizard: quoted\n"
+                original = "EXAMPLE=private-saved-secret # wizard: quoted\n"
                 path.write_text(original)
                 result = self.run_wizard(f'''
-{helper} TOKEN "Token:"
+{helper} EXAMPLE "Example:"
 printf 'FLOW_CONTINUED'
 ''')
                 self.assertNotEqual(result.returncode, 0)
