@@ -5,8 +5,8 @@ on:
   pull_request:
 
 jobs:
-  repository:
-    name: Repository (${{ matrix.os }})
+  checks:
+    name: Checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -19,6 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Python
+        id: setup_python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -26,23 +27,6 @@ jobs:
       - name: Run canonical check
         run: python scripts/check.py
 
-  installers:
-    name: Installers (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
       - name: Run installer integration tests
+        if: ${{ !cancelled() && steps.setup_python.outcome == 'success' }}
         run: python scripts/test_installers.py
