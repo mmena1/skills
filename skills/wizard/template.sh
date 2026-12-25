@@ -110,16 +110,23 @@ _existing() {
   printf '%s' "$value"
 }
 
-# ask KEY "Prompt" reads a value into $KEY. Offers the existing .env value as
-# a default on re-runs (Enter keeps it). Visible input (non-secret).
-ask() {
-  local key="$1" prompt="$2" current input existing_status
+# _prompt_value KEY "Prompt" SECRET reads a value into $KEY. Offers the
+# existing .env value as a default on re-runs (Enter keeps it).
+_prompt_value() {
+  local key="$1" prompt="$2" secret="$3" current input existing_status read_status
   if current=$(_existing "$key"); then existing_status=0
   else existing_status=$?; fi
   while :; do
     if (( existing_status == 2 )); then
       printf '  %s%s%s [saved value malformed; enter a replacement] ' "$BOLD" "$prompt" "$RESET"
-      IFS= read -r input || [[ -n "$input" ]] || return 1
+      if [[ "$secret" == true ]]; then
+        read_status=0
+        IFS= read -rs input || read_status=$?
+        printf '\n'
+        (( read_status == 0 )) || [[ -n "$input" ]] || return 1
+      else
+        IFS= read -r input || [[ -n "$input" ]] || return 1
+      fi
       [[ -n "$input" ]] && break
       continue
     fi
@@ -128,41 +135,28 @@ ask() {
     else
       printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
     fi
-    IFS= read -r input || [[ -n "$input" ]] || return 1
+    if [[ "$secret" == true ]]; then
+      read_status=0
+      IFS= read -rs input || read_status=$?
+      printf '\n'
+      (( read_status == 0 )) || [[ -n "$input" ]] || return 1
+    else
+      IFS= read -r input || [[ -n "$input" ]] || return 1
+    fi
     [[ -z "$input" && -n "$current" ]] && input="$current"
     break
   done
   printf -v "$key" '%s' "$input"
 }
 
-# ask_secret KEY "Prompt" is like ask, but input is hidden.
+# ask KEY "Prompt" reads a visible value into $KEY.
+ask() {
+  _prompt_value "$1" "$2" false
+}
+
+# ask_secret KEY "Prompt" reads a hidden value into $KEY.
 ask_secret() {
-  local key="$1" prompt="$2" current input existing_status read_status
-  if current=$(_existing "$key"); then existing_status=0
-  else existing_status=$?; fi
-  while :; do
-    if (( existing_status == 2 )); then
-      printf '  %s%s%s [saved value malformed; enter a replacement] ' "$BOLD" "$prompt" "$RESET"
-      read_status=0
-      IFS= read -rs input || read_status=$?
-      printf '\n'
-      (( read_status == 0 )) || [[ -n "$input" ]] || return 1
-      [[ -n "$input" ]] && break
-      continue
-    fi
-    if [[ -n "$current" ]]; then
-      printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
-    else
-      printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
-    fi
-    read_status=0
-    IFS= read -rs input || read_status=$?
-    printf '\n'
-    (( read_status == 0 )) || [[ -n "$input" ]] || return 1
-    [[ -z "$input" && -n "$current" ]] && input="$current"
-    break
-  done
-  printf -v "$key" '%s' "$input"
+  _prompt_value "$1" "$2" true
 }
 
 # write_env KEY VALUE upserts KEY=VALUE into ENV_FILE (creates it; replaces
