@@ -119,18 +119,7 @@ _prompt_value() {
   while :; do
     if (( existing_status == 2 )); then
       printf '  %s%s%s [saved value malformed; enter a replacement] ' "$BOLD" "$prompt" "$RESET"
-      if [[ "$secret" == true ]]; then
-        read_status=0
-        IFS= read -rs input || read_status=$?
-        printf '\n'
-        (( read_status == 0 )) || [[ -n "$input" ]] || return 1
-      else
-        IFS= read -r input || [[ -n "$input" ]] || return 1
-      fi
-      [[ -n "$input" ]] && break
-      continue
-    fi
-    if [[ -n "$current" ]]; then
+    elif [[ -n "$current" ]]; then
       printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
     else
       printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
@@ -142,6 +131,10 @@ _prompt_value() {
       (( read_status == 0 )) || [[ -n "$input" ]] || return 1
     else
       IFS= read -r input || [[ -n "$input" ]] || return 1
+    fi
+    if (( existing_status == 2 )); then
+      [[ -n "$input" ]] && break
+      continue
     fi
     [[ -z "$input" && -n "$current" ]] && input="$current"
     break
