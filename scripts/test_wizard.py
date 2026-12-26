@@ -236,7 +236,7 @@ ask TOKEN "Legacy token:"
 
     def test_prompt_helpers_assign_new_internal_name_destinations(self):
         for helper in ("ask", "ask_secret"):
-            for key in ("secret", "existing_status", "read_status"):
+            for key in ("secret", "existing_status", "read_status", "current", "input"):
                 for malformed in (False, True):
                     with self.subTest(helper=helper, key=key, malformed=malformed):
                         path = self.directory / ".env"

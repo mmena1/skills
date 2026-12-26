@@ -113,34 +113,36 @@ _existing() {
 # _prompt_value KEY "Prompt" SECRET reads a value into $KEY. Offers the
 # existing .env value as a default on re-runs (Enter keeps it).
 _prompt_value() {
-  local key="$1" prompt="$2" current input
-  if current=$(_existing "$key"); then
-    set -- "$key" "$prompt" "$3" 0
+  set -- "$1" "$2" "$3" "${1}__wizard_saved" "${1}__wizard_input"
+  local "$4" "$5"
+  if _existing "$1" >/dev/null; then
+    set -- "$@" 0
   else
-    set -- "$key" "$prompt" "$3" "$?"
+    set -- "$@" "$?"
   fi
+  printf -v "$4" '%s' "$(_existing "$1" 2>/dev/null)"
   while :; do
-    if (( $4 == 2 )); then
-      printf '  %s%s%s [saved value malformed; enter a replacement] ' "$BOLD" "$prompt" "$RESET"
-    elif [[ -n "$current" ]]; then
-      printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
+    if (( $6 == 2 )); then
+      printf '  %s%s%s [saved value malformed; enter a replacement] ' "$BOLD" "$2" "$RESET"
+    elif [[ -n "${!4}" ]]; then
+      printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$2" "$RESET" "$DIM" "$RESET"
     else
-      printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
+      printf '  %s%s%s ' "$BOLD" "$2" "$RESET"
     fi
     if [[ "$3" == true ]]; then
-      IFS= read -rs input || [[ -n "$input" ]] || { printf '\n'; return 1; }
+      IFS= read -rs "$5" || [[ -n "${!5}" ]] || { printf '\n'; return 1; }
       printf '\n'
     else
-      IFS= read -r input || [[ -n "$input" ]] || return 1
+      IFS= read -r "$5" || [[ -n "${!5}" ]] || return 1
     fi
-    if (( $4 == 2 )); then
-      [[ -n "$input" ]] && break
+    if (( $6 == 2 )); then
+      [[ -n "${!5}" ]] && break
       continue
     fi
-    [[ -z "$input" && -n "$current" ]] && input="$current"
+    [[ -z "${!5}" && -n "${!4}" ]] && printf -v "$5" '%s' "${!4}"
     break
   done
-  printf -v "$key" '%s' "$input"
+  printf -v "$1" '%s' "${!5}"
 }
 
 # ask KEY "Prompt" reads a visible value into $KEY.
