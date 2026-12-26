@@ -113,6 +113,9 @@ _existing() {
 # _prompt_value KEY "Prompt" SECRET reads a value into $KEY. Offers the
 # existing .env value as a default on re-runs (Enter keeps it).
 _prompt_value() {
+  # Scratch names are derived from KEY so Bash dynamic scope cannot capture
+  # printf -v's destination. Positions: key, prompt, secret, saved-name,
+  # input-name, then _existing status (0 found, 1 absent, 2 malformed).
   set -- "$1" "$2" "$3" "${1}__wizard_saved" "${1}__wizard_input"
   local "$4" "$5"
   if _existing "$1" >/dev/null; then
