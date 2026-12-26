@@ -103,43 +103,59 @@ _existing() {
   # Decode marked output only; legacy entries remain literal. Never evaluate them.
   if [[ "$value" == *"$marker" ]]; then
     value="${value%"$marker"}"
-    [[ "$value" == \'*\' ]] || return 1
+    [[ "$value" == \'*\' ]] || return 2
     value="${value:1:${#value}-2}"
     value="${value//"$escaped_quote"/\'}"
   fi
   printf '%s' "$value"
 }
 
-# ask KEY "Prompt" reads a value into $KEY. Offers the existing .env value as
-# a default on re-runs (Enter keeps it). Visible input (non-secret).
-ask() {
-  local key="$1" prompt="$2" current input
-  current=$(_existing "$key" || true)
-  if [[ -n "$current" ]]; then
-    printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
+# _prompt_value KEY "Prompt" SECRET reads a value into $KEY. Offers the
+# existing .env value as a default on re-runs (Enter keeps it).
+_prompt_value() {
+  # Scratch names are derived from KEY so Bash dynamic scope cannot capture
+  # printf -v's destination. Positions: key, prompt, secret, saved-name,
+  # input-name, then _existing status (0 found, 1 absent, 2 malformed).
+  set -- "$1" "$2" "$3" "${1}__wizard_saved" "${1}__wizard_input"
+  local "$4" "$5"
+  if _existing "$1" >/dev/null; then
+    set -- "$@" 0
   else
-    printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
+    set -- "$@" "$?"
   fi
-  IFS= read -r input || [[ -n "$input" ]] || return 1
-  [[ -z "$input" && -n "$current" ]] && input="$current"
-  printf -v "$key" '%s' "$input"
+  printf -v "$4" '%s' "$(_existing "$1" 2>/dev/null)"
+  while :; do
+    if (( $6 == 2 )); then
+      printf '  %s%s%s [saved value malformed; enter a replacement] ' "$BOLD" "$2" "$RESET"
+    elif [[ -n "${!4}" ]]; then
+      printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$2" "$RESET" "$DIM" "$RESET"
+    else
+      printf '  %s%s%s ' "$BOLD" "$2" "$RESET"
+    fi
+    if [[ "$3" == true ]]; then
+      IFS= read -rs "$5" || [[ -n "${!5}" ]] || { printf '\n'; return 1; }
+      printf '\n'
+    else
+      IFS= read -r "$5" || [[ -n "${!5}" ]] || return 1
+    fi
+    if (( $6 == 2 )); then
+      [[ -n "${!5}" ]] && break
+      continue
+    fi
+    [[ -z "${!5}" && -n "${!4}" ]] && printf -v "$5" '%s' "${!4}"
+    break
+  done
+  printf -v "$1" '%s' "${!5}"
 }
 
-# ask_secret KEY "Prompt" is like ask, but input is hidden.
+# ask KEY "Prompt" reads a visible value into $KEY.
+ask() {
+  _prompt_value "$1" "$2" false
+}
+
+# ask_secret KEY "Prompt" reads a hidden value into $KEY.
 ask_secret() {
-  local key="$1" prompt="$2" current input
-  current=$(_existing "$key" || true)
-  if [[ -n "$current" ]]; then
-    printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
-  else
-    printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
-  fi
-  local read_status=0
-  IFS= read -rs input || read_status=$?
-  printf '\n'
-  (( read_status == 0 )) || [[ -n "$input" ]] || return 1
-  [[ -z "$input" && -n "$current" ]] && input="$current"
-  printf -v "$key" '%s' "$input"
+  _prompt_value "$1" "$2" true
 }
 
 # write_env KEY VALUE upserts KEY=VALUE into ENV_FILE (creates it; replaces
