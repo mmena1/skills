@@ -113,26 +113,27 @@ _existing() {
 # _prompt_value KEY "Prompt" SECRET reads a value into $KEY. Offers the
 # existing .env value as a default on re-runs (Enter keeps it).
 _prompt_value() {
-  local key="$1" prompt="$2" secret="$3" current input existing_status read_status
-  if current=$(_existing "$key"); then existing_status=0
-  else existing_status=$?; fi
+  local key="$1" prompt="$2" current input
+  if current=$(_existing "$key"); then
+    set -- "$key" "$prompt" "$3" 0
+  else
+    set -- "$key" "$prompt" "$3" "$?"
+  fi
   while :; do
-    if (( existing_status == 2 )); then
+    if (( $4 == 2 )); then
       printf '  %s%s%s [saved value malformed; enter a replacement] ' "$BOLD" "$prompt" "$RESET"
     elif [[ -n "$current" ]]; then
       printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
     else
       printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
     fi
-    if [[ "$secret" == true ]]; then
-      read_status=0
-      IFS= read -rs input || read_status=$?
+    if [[ "$3" == true ]]; then
+      IFS= read -rs input || [[ -n "$input" ]] || { printf '\n'; return 1; }
       printf '\n'
-      (( read_status == 0 )) || [[ -n "$input" ]] || return 1
     else
       IFS= read -r input || [[ -n "$input" ]] || return 1
     fi
-    if (( existing_status == 2 )); then
+    if (( $4 == 2 )); then
       [[ -n "$input" ]] && break
       continue
     fi

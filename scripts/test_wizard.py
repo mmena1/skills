@@ -234,6 +234,32 @@ ask TOKEN "Legacy token:"
 [[ "$TOKEN" == 'damaged # wizard: quoted-ish' ]]
 ''', input="\n\n"))
 
+    def test_prompt_helpers_assign_new_internal_name_destinations(self):
+        for helper in ("ask", "ask_secret"):
+            for key in ("secret", "existing_status", "read_status"):
+                for malformed in (False, True):
+                    with self.subTest(helper=helper, key=key, malformed=malformed):
+                        path = self.directory / ".env"
+                        if malformed:
+                            path.write_text(f"{key}=damaged # wizard: quoted\n")
+                        else:
+                            path.unlink(missing_ok=True)
+                        result = self.run_wizard(f'''
+caller_key="$TEST_KEY"
+printf -v "$caller_key" old
+{helper} "$caller_key" "Value:"
+[[ "${{!caller_key}}" == replacement ]]
+write_env "$caller_key" "${{!caller_key}}"
+unset "$caller_key"
+{helper} "$caller_key" "Keep value:"
+[[ "${{!caller_key}}" == replacement ]]
+''', input=("\nreplacement\n\n" if malformed else "replacement\n\n"),
+                            env={"TEST_KEY": key})
+                        self.assert_success(result)
+                        self.assertIn(f"{key}='replacement' # wizard: quoted\n",
+                                      path.read_text())
+
+
     def test_legacy_default_keeps_literal_surrounding_single_quotes(self):
         (self.directory / ".env").write_text("TOKEN='literal single quotes'\n")
         self.assert_success(self.run_wizard('''
