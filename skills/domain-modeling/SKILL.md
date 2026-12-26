@@ -57,6 +57,8 @@ When the user uses a term that conflicts with the existing language in `GLOSSARY
 
 When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User? Those are different things."
 
+When a generic noun would name different concepts within the same bounded context, qualify it with the concept that owns it. For example, use **Order status** and **Payment status** when both kinds of status exist in one context. A context already distinguishes terms used in separate bounded contexts, so don't add automatic context qualifiers there. Keep established core concepts under their bare names, such as **Order** and **Customer**.
+
 ### Discuss concrete scenarios
 
 When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.
